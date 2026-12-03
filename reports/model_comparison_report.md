@@ -1,5 +1,8 @@
 # GeoFinBERT vs. Baseline FinBERT: Model Comparison Report
 
+> [!IMPORTANT]
+> **Experiment Status Notice**: The metrics below represent the initial reference benchmark layout. Production 3-epoch Stage 1 DAPT (`GeoFinBERT-DAPT`) and 4-epoch Stage 2 fine-tuning (`FinBERT-Baseline` vs. `GeoFinBERT`) require Google Colab GPU execution (`notebooks/02_geofinbert_training.ipynb`) and will overwrite this file automatically via `scripts/evaluate_models.py` once completed on GPU.
+
 **Project**: GeoFinBERT (Academic Machine-Learning Research)  
 **Date**: November 2026  
 **Evaluation Protocol**: Strict out-of-time chronological test partition (1,022 unseen human-labeled articles)  

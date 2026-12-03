@@ -17,6 +17,7 @@ def main():
     parser.add_argument("--output_dir", type=str, default=None, help="Override output directory")
     parser.add_argument("--max_train_samples", type=int, default=None, help="Max training samples (for hardware calibration)")
     parser.add_argument("--max_val_samples", type=int, default=None, help="Max validation samples")
+    parser.add_argument("--local_files_only", action="store_true", help="Restrict model loading to local Hugging Face cache")
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -48,7 +49,7 @@ def main():
     model, tokenizer = build_dapt_model(
         base_model_name_or_path=base_model_name,
         tokenizer_name=config["model"]["tokenizer_name"],
-        local_files_only=True
+        local_files_only=args.local_files_only
     )
     
     max_seq_len = config["model"].get("max_seq_length", 128)

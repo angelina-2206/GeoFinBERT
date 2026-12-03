@@ -1,0 +1,14 @@
+country,layer,rows_2010_2026_08,Gold_USD_per_oz_nonnull,Gold_USD_per_oz_pct,Oil_USD_per_barrel_nonnull,Oil_USD_per_barrel_pct,country_gpr_nonnull,country_gpr_pct,inflation_yoy_nonnull,inflation_yoy_pct,fx_usd_nonnull,fx_usd_pct,interest_rate_nonnull,interest_rate_pct,sovereign_risk_proxy_nonnull,sovereign_risk_proxy_pct
+United States,Layer A (Primary),200,200,100.0,197,98.5,200,100.0,200,100.0,200,100.0,200,100.0,200,100.0
+United Kingdom,Layer A (Primary),200,200,100.0,197,98.5,200,100.0,183,91.5,200,100.0,200,100.0,200,100.0
+Brazil,Layer B (BRICS+),200,200,100.0,200,100.0,200,100.0,183,91.5,200,100.0,200,100.0,0,0.0
+Russia,Layer B (BRICS+),200,200,100.0,200,100.0,200,100.0,147,73.5,200,100.0,200,100.0,102,51.0
+India,Layer B (BRICS+),200,200,100.0,197,98.5,200,100.0,182,91.0,200,100.0,200,100.0,177,88.5
+China,Layer B (BRICS+),200,200,100.0,197,98.5,200,100.0,181,90.5,200,100.0,200,100.0,0,0.0
+South Africa,Layer B (BRICS+),200,200,100.0,200,100.0,200,100.0,181,90.5,200,100.0,200,100.0,200,100.0
+Egypt,Layer B (BRICS+),200,200,100.0,200,100.0,200,100.0,165,82.5,200,100.0,200,100.0,0,0.0
+Ethiopia,Layer B (BRICS+),200,200,100.0,200,100.0,200,100.0,148,74.0,200,100.0,200,100.0,0,0.0
+Iran,Layer B (BRICS+),200,200,100.0,200,100.0,200,100.0,183,91.5,167,83.5,200,100.0,0,0.0
+Saudi Arabia,Layer B (BRICS+),200,200,100.0,197,98.5,200,100.0,183,91.5,200,100.0,200,100.0,0,0.0
+UAE,Layer B (BRICS+),200,200,100.0,200,100.0,200,100.0,180,90.0,200,100.0,200,100.0,0,0.0
+Indonesia,Layer B (BRICS+),200,200,100.0,200,100.0,200,100.0,183,91.5,200,100.0,200,100.0,0,0.0

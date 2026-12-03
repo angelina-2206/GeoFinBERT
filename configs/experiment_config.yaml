@@ -1,0 +1,87 @@
+# ==============================================================================
+# GeoFinBERT + GPR-LSTM Experiment & Evaluation Configuration
+# ==============================================================================
+
+seed: 42
+
+chronological_splits:
+  # Default historical boundary (validated dynamically against dataset coverage)
+  train_end: "2018-12-31"
+  val_start: "2019-01-01"
+  val_end: "2022-12-31"
+  test_start: "2023-01-01"
+  test_end: "2026-08-31"
+
+targets:
+  commodities:
+    - "oil"
+    - "gold"
+  tasks:
+    - "return"
+    - "volatility"
+
+ablation_models:
+  A_LSTM_Base:
+    description: "Commodity historical returns and volatility only"
+    feature_groups: ["commodity"]
+  B_LSTM_GPR:
+    description: "Commodity data + GPR, GPRT, GPRA"
+    feature_groups: ["commodity", "gpr"]
+  C_LSTM_Sentiment:
+    description: "Commodity data + GeoFinBERT sentiment"
+    feature_groups: ["commodity", "sentiment"]
+  D_GPR_LSTM:
+    description: "Main proposed model: Commodity + GPR + GeoFinBERT sentiment"
+    feature_groups: ["commodity", "gpr", "sentiment"]
+  E_Extended_GPR_LSTM:
+    description: "Full integrated model: Model D + Macroeconomic + Global Financial indicators"
+    feature_groups: ["commodity", "gpr", "sentiment", "macro", "global"]
+
+sentiment_geo_ablations:
+  - "us_only"
+  - "uk_only"
+  - "us_uk"
+  - "all_geo"
+
+benchmark_models:
+  - "ARIMA"
+  - "ARIMAX"
+  - "GARCH"
+  - "GJR_GARCH"
+  - "XGBoost"
+  - "Standard_LSTM"
+  - "GPR_LSTM"
+
+crisis_periods:
+  - name: "Arab_Spring_Libya_2011"
+    start: "2011-02-01"
+    end: "2011-08-31"
+    region: "Middle_East"
+  - name: "Iran_Nuclear_Sanctions_2012"
+    start: "2012-01-01"
+    end: "2012-07-31"
+    region: "US_Iran"
+  - name: "Oil_Price_Collapse_2014_2016"
+    start: "2014-07-01"
+    end: "2016-02-28"
+    region: "Global_OPEC"
+  - name: "US_JCPOA_Withdrawal_Iran_2018_2019"
+    start: "2018-05-01"
+    end: "2019-09-30"
+    region: "US_Iran"
+  - name: "COVID19_Oil_Shock_2020"
+    start: "2020-02-01"
+    end: "2020-06-30"
+    region: "Global"
+  - name: "Russia_Ukraine_Energy_Shock_2022"
+    start: "2022-02-01"
+    end: "2022-11-30"
+    region: "Russia_Global"
+  - name: "Middle_East_RedSea_Escalation_2023_2024"
+    start: "2023-10-01"
+    end: "2024-06-30"
+    region: "Middle_East"
+  - name: "Geopolitical_Tariff_Iran_2025_2026"
+    start: "2025-03-01"
+    end: "2026-08-31"
+    region: "US_Iran_Global"

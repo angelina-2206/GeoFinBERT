@@ -72,70 +72,86 @@ The GeoFinBERT research pipeline enforces strict empirical data integrity rules:
 ```
 .
 ├── configs/
-│   └── config.yaml                     # Reproducibility hyperparameters & split ratios
+│   ├── config.yaml                          # Core GeoFinBERT NLP config
+│   ├── data_config.yaml                     # Layer A/B/C coverage, FRED & zip data config
+│   ├── model_config.yaml                    # GeoFinBERT & PyTorch GPR-LSTM hyperparameters
+│   └── experiment_config.yaml               # Chronological splits, ablations & crisis periods
 ├── data/
-│   ├── raw/                            # Cached raw datasets from accredited archives
-│   ├── processed/                      # Deduplicated, cleaned, schema-validated parquets
-│   └── splits/                         # Strict chronological train, val, test partitions
+│   ├── raw/                                 # Extracted raw zip archives & FRED/Yahoo cache
+│   ├── interim/                             # Cleaned daily & monthly intermediate tables
+│   ├── processed/                           # Unified US/UK, 11 BRICS+ panel & news parquets/CSVs
+│   ├── splits/                              # Strict chronological DAPT & Sentiment splits
+│   └── metadata/                            # Variable provenance & transformation registry
 ├── models/
-│   └── checkpoints/                    # Saved model weights, configs, and training logs
+│   └── checkpoints/                         # Saved Transformer & GPR-LSTM weights & logs
 ├── notebooks/
-│   ├── 01_dataset_preparation.ipynb    # Ingestion, deduplication, statistics, and splits
-│   ├── 02_domain_adaptive_pretraining.ipynb # Stage 1 DAPT with MLM on Colab GPU
-│   ├── 03_human_labelled_finetuning.ipynb   # Stage 2 Supervised Fine-Tuning & Baselines
-│   └── 04_evaluation_and_inference.ipynb    # Comparative evaluation & interactive inference
+│   ├── 01_data_audit.ipynb                  # Archive extraction, external collection & coverage audit
+│   ├── 02_geofinbert_training.ipynb         # Stage 1 DAPT & Stage 2 Fine-Tuning on Colab GPU
+│   ├── 03_sentiment_inference.ipynb         # US/UK/BRICS geography tagging & P(Pos)-P(Neg) scoring
+│   ├── 04_feature_engineering.ipynb         # Lagged sentiment features & unified dataset build
+│   ├── 05_gpr_lstm_training.ipynb           # Oil & Gold Return/Volatility PyTorch GPR-LSTM
+│   ├── 06_ablation_study.ipynb              # Models A-E, US vs UK sentiment & 11 BRICS+ panels
+│   └── 07_model_evaluation.ipynb            # DM, Clark-West, MCS, Crisis vs Normal & final report
 ├── reports/
-│   ├── dataset_statistics.md           # Distribution by year (2000-2026), topic & publisher
-│   └── model_comparison_report.md      # Head-to-head metrics: Baseline FinBERT vs GeoFinBERT
+│   ├── dataset_statistics.md                # News corpus statistics (2000-2026)
+│   ├── model_comparison_report.md           # Baseline FinBERT vs GeoFinBERT comparison
+│   ├── data_coverage/                       # Phase 1 audit & 11 BRICS+ / US-UK coverage reports
+│   ├── evaluation/                          # Ablations, benchmarks, statistical tests & final report
+│   └── figures/                             # Publication comparison plots
 ├── scripts/
-│   ├── prepare_data.py                 # CLI dataset acquisition, audit & split generator
-│   ├── train_dapt.py                   # CLI Stage 1 DAPT pretraining engine
-│   ├── train_classifier.py             # CLI Stage 2 Supervised fine-tuning engine
-│   ├── evaluate_models.py              # CLI comparative evaluation & markdown reporter
-│   ├── generate_notebooks.py           # Notebook generator and validator
-│   └── run_smoke_test.py               # Local real-data CPU end-to-end smoke test
+│   ├── collect_data.py                      # Extract archives, fetch FRED/GPR/Yahoo & audit coverage
+│   ├── prepare_data.py                      # Prepare GeoFinBERT DAPT & Sentiment splits
+│   ├── train_dapt.py                        # Stage 1 DAPT MLM training engine
+│   ├── train_classifier.py                  # Stage 2 Sentiment classifier training engine
+│   ├── run_inference.py                     # US/UK/BRICS geography tagging & sentiment inference
+│   ├── build_dataset.py                     # Assemble unified US/UK (daily/monthly) & BRICS+ panels
+│   ├── train_lstm.py                        # Models A-E, benchmarks (ARIMA/ARIMAX/GARCH/XGB), DM/CW/MCS
+│   ├── generate_research_report.py          # Render evaluation charts & final research report
+│   └── run_smoke_test.py                    # Local CPU end-to-end GeoFinBERT smoke verification
 ├── src/
-│   └── geofinbert/                     # Modular Python package
-│       ├── config.py                   # Configuration loader
-│       ├── utils.py                    # Seed setting & hardware diagnostics
-│       ├── data/
-│       │   ├── fetcher.py              # Genuine dataset fetcher (oil, gold, US-Iran)
-│       │   ├── preprocessor.py         # Text cleaner, O(N) deduplicator, chronological splitter
-│       │   └── dataset.py              # PyTorch MLM & Classification Datasets
-│       ├── models/
-│       │   ├── dapt.py                 # BertForMaskedLM FinBERT encoder transfer
-│       │   └── classifier.py           # Sequence classifier with class-weighted loss
-│       ├── training/
-│       │   ├── trainer_dapt.py         # MLM training engine with perplexity tracking
-│       │   └── trainer_classifier.py   # Fine-tuning engine with early stopping
-│       ├── evaluation/
-│       │   └── metrics.py              # Macro/Weighted F1, accuracy, confusion matrix
-│       └── inference.py                # Production inference API for live headlines
-├── requirements.txt                    # Pinned library dependencies
-├── setup.py                            # Package setup script (pip install -e .)
-└── README.md                           # Documentation & execution guide
+│   └── geofinbert/
+│       ├── config.py / utils.py / inference.py
+│       ├── data/                            # fetcher, preprocessor, archive_loader, external_collector, unified_builder
+│       ├── models/                          # dapt, classifier
+│       ├── training/                        # trainer_dapt, trainer_classifier
+│       ├── sentiment/                       # geography, annotation (Cohen's kappa), feature_engineering
+│       ├── forecasting/                     # lstm_model, benchmarks
+│       └── evaluation/                      # metrics, forecast_metrics (DM, CW, MCS, crisis)
+├── tests/
+│   └── test_pipeline.py                     # Unit tests for leakage, sentiment, LSTM & statistical tests
+├── macro_economicdata.zip                   # Primary BRICS+ FX, interest rates, inflation, DXY, EPU, EMV
+├── primarayVardatan1.zip                    # Primary BRICS+ & US/UK Gold, Oil, GPR/GPRT/GPRA archives
+├── requirements.txt                         # Pinned library dependencies
+├── setup.py                                 # Package setup script (pip install -e .)
+└── README.md
 ```
 
 ---
 
 ## 4. Google Colab GPU Execution Guide
 
-For full training runs, Google Colab with GPU acceleration (T4, V100, or A100) is recommended.
+For full GPU training runs (T4, V100, or A100), clone directly into a Colab session:
 
-1. **Upload / Clone repository into Google Drive / Colab**:
+1. **Clone & Install in Google Colab Cell 1**:
    ```python
-   # In Google Colab Cell 1:
-   from google.colab import drive
-   drive.mount('/content/drive')
-   %cd "/content/drive/MyDrive/Finance Research paper"
+   !git clone https://github.com/angelina-2206/GeoFinBERT.git
+   %cd GeoFinBERT
    !pip install -q -r requirements.txt
    !pip install -q -e .
    ```
-2. **Execute the Notebooks in Sequence**:
-   - `notebooks/01_dataset_preparation.ipynb`: Fetches real data, removes duplicates, builds chronological splits, and outputs `reports/dataset_statistics.md`.
-   - `notebooks/02_domain_adaptive_pretraining.ipynb`: Transfers FinBERT encoder to `BertForMaskedLM`, trains Stage 1 DAPT using mixed precision (`fp16`), and saves `GeoFinBERT-DAPT`.
-   - `notebooks/03_human_labelled_finetuning.ipynb`: Applies class weights, trains baseline `ProsusAI/FinBERT` vs `GeoFinBERT-DAPT`, and saves the champion classifier as `GeoFinBERT`.
-   - `notebooks/04_evaluation_and_inference.ipynb`: Evaluates both models on unseen chronological test partition, computes confusion matrices, and runs live interactive inference.
+2. **Execute the End-to-End Pipeline in One Session** (or run `notebooks/01_data_audit.ipynb` through `07_model_evaluation.ipynb` sequentially):
+   ```python
+   !python scripts/collect_data.py
+   !python scripts/prepare_data.py
+   !python scripts/train_dapt.py
+   !python scripts/train_classifier.py --model_type both
+   !python scripts/evaluate_models.py
+   !python scripts/run_inference.py
+   !python scripts/build_dataset.py
+   !python scripts/train_lstm.py --mode both
+   !python scripts/train_lstm.py --mode brics
+   !python scripts/generate_research_report.py
+   ```
 
 ---
 
@@ -216,7 +232,43 @@ Detailed annual breakdowns and source distributions are documented in [reports/d
 
 ---
 
-## 8. Academic Citation
+## 8. Integrated GeoFinBERT + GPR-LSTM Forecasting Framework (US/UK Primary + 11 BRICS+)
+
+This repository extends GeoFinBERT into a complete, strictly causal multi-stage econometric and deep-learning forecasting pipeline studying how **geopolitical risk (`GPR`, `GPRT`, `GPRA`), GeoFinBERT news sentiment (`US` and `UK` primary streams + international news), macroeconomic fundamentals (`inflation`, `FX`, `interest rates`, `sovereign spreads`), and global indicators (`VIX`, `DXY`, `EPU`)** drive **Oil and Gold returns & realized volatility**.
+
+### Geographical Layer Architecture
+- **Layer A (Primary Focus — United States & United Kingdom)**: Dedicated country-level US and UK GeoFinBERT sentiment time series (`Sentiment Score = P(Positive) - P(Negative)`), `GPRC_USA`, `GPRC_GBR`, US/UK EPU, CPI inflation, policy interest rates, GBP/USD exchange rates, US corporate/sovereign spreads, and daily/monthly Oil & Gold markets.
+- **Layer B (International Scope — 11 BRICS+ Economies)**: Full retention and country-wise analysis across `Brazil, Russia, India, China, South Africa, Egypt, Ethiopia, Iran, Saudi Arabia, UAE, Indonesia`.
+- **Layer C (Global Financial Indicators)**: `VIXCLS`, `EMVOVERALLEMV`, `DXY`, `DTWEXBGS`, `GEPU`, `GPRT`, and `GPRA` distinguished from country-specific observations.
+
+### Integrated End-to-End Execution Pipeline
+```bash
+# Phase 1 & 2: Extract archives, collect FRED/Iacoviello/Yahoo sources & build coverage report
+python scripts/collect_data.py
+
+# Phase 3 & 4: Tag US/UK/BRICS+ geography, run GeoFinBERT inference & aggregate lagged sentiment features
+python scripts/run_inference.py
+
+# Phase 5 & 6: Build leak-free unified datasets (US/UK Monthly, US/UK Daily, 11 BRICS+ Panel)
+python scripts/build_dataset.py
+
+# Phase 7-10: Run Progressive Ablations (Models A-E), Geo-Sentiment Ablations, Econometric Benchmarks & Statistical Tests
+python scripts/train_lstm.py --mode monthly
+python scripts/train_lstm.py --mode daily
+python scripts/train_lstm.py --mode brics
+
+# Phase 11: Generate publication figures & final evaluation report
+python scripts/generate_research_report.py
+```
+
+### Verification & Unit Tests
+```bash
+pytest tests/test_pipeline.py
+```
+
+---
+
+## 9. Academic Citation
 
 ```bibtex
 @article{geofinbert2026,

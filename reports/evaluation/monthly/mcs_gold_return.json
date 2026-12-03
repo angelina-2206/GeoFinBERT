@@ -1,0 +1,35 @@
+{
+  "alpha": 0.1,
+  "mcs_models": [
+    "E_Extended_GPR_LSTM"
+  ],
+  "eliminated": [
+    "B_LSTM_GPR",
+    "D_GPR_LSTM_US_UK",
+    "C3_LSTM_Sentiment_All_Geo",
+    "Benchmark_ARIMAX",
+    "Benchmark_XGBoost",
+    "Benchmark_ARIMA",
+    "C_LSTM_Sentiment_US_UK",
+    "A_LSTM_Base",
+    "C1_LSTM_Sentiment_US_only",
+    "C2_LSTM_Sentiment_UK_only",
+    "D_GPR_LSTM_US_only",
+    "D_GPR_LSTM_UK_only"
+  ],
+  "p_values": {
+    "B_LSTM_GPR": 0.0,
+    "D_GPR_LSTM_US_UK": 0.0033,
+    "C3_LSTM_Sentiment_All_Geo": 0.0133,
+    "Benchmark_ARIMAX": 0.0067,
+    "Benchmark_XGBoost": 0.0133,
+    "Benchmark_ARIMA": 0.0167,
+    "C_LSTM_Sentiment_US_UK": 0.0833,
+    "A_LSTM_Base": 0.05,
+    "C1_LSTM_Sentiment_US_only": 0.03,
+    "C2_LSTM_Sentiment_UK_only": 0.06,
+    "D_GPR_LSTM_US_only": 0.0133,
+    "D_GPR_LSTM_UK_only": 0.0133,
+    "E_Extended_GPR_LSTM": 1.0
+  }
+}

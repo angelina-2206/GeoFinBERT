@@ -18,7 +18,8 @@ def train_single_classifier(
     class_weights,
     epochs: int,
     batch_size: int,
-    device_info: dict
+    device_info: dict,
+    local_files_only: bool = False
 ):
     """Train either baseline FinBERT or GeoFinBERT-DAPT adapted classifier."""
     ft_cfg = config["stage2_finetuning"]
@@ -40,7 +41,7 @@ def train_single_classifier(
         num_labels=config["model"].get("num_labels", 3),
         class_weights=class_weights,
         is_dapt_checkpoint=is_dapt,
-        local_files_only=True
+        local_files_only=local_files_only
     )
     
     train_dataset = SentimentClassificationDataset(
@@ -84,6 +85,7 @@ def main():
     parser.add_argument("--max_train_samples", type=int, default=None, help="Max train samples")
     parser.add_argument("--max_val_samples", type=int, default=None, help="Max val samples")
     parser.add_argument("--max_test_samples", type=int, default=None, help="Max test samples")
+    parser.add_argument("--local_files_only", action="store_true", help="Restrict model loading to local cache")
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -117,11 +119,11 @@ def main():
     
     if args.model_type in ["baseline", "both"]:
         print("\n>>> TRAINING BASELINE FINBERT CLASSIFIER <<<")
-        train_single_classifier("baseline", config, train_df, val_df, test_df, class_weights, epochs, batch_size, device_info)
+        train_single_classifier("baseline", config, train_df, val_df, test_df, class_weights, epochs, batch_size, device_info, local_files_only=args.local_files_only)
         
     if args.model_type in ["adapted", "both"]:
         print("\n>>> TRAINING ADAPTED GEOFINBERT CLASSIFIER <<<")
-        train_single_classifier("adapted", config, train_df, val_df, test_df, class_weights, epochs, batch_size, device_info)
+        train_single_classifier("adapted", config, train_df, val_df, test_df, class_weights, epochs, batch_size, device_info, local_files_only=args.local_files_only)
         
     print("\nStage 2 Fine-Tuning completed successfully.")
 

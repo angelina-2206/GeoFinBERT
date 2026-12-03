@@ -1,0 +1,79 @@
+# ==============================================================================
+# GeoFinBERT + GPR-LSTM Data Configuration
+# Strict real-data provenance, zero synthetic values, zero lookahead leakage
+# ==============================================================================
+
+paths:
+  raw_primary_dir: "data/raw/primarayVardatan1"
+  raw_macro_dir: "data/raw/macro_economicdata"
+  raw_external_dir: "data/raw/external"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+  splits_dir: "data/splits"
+  metadata_dir: "data/metadata"
+  coverage_reports_dir: "reports/data_coverage"
+
+geography:
+  primary_focus_countries:
+    - "United States"
+    - "United Kingdom"
+  brics_plus_countries:
+    - "Brazil"
+    - "Russia"
+    - "India"
+    - "China"
+    - "South Africa"
+    - "Egypt"
+    - "Ethiopia"
+    - "Iran"
+    - "Saudi Arabia"
+    - "UAE"
+    - "Indonesia"
+  iso3_map:
+    Brazil: "BRA"
+    Russia: "RUS"
+    India: "IND"
+    China: "CHN"
+    South Africa: "ZAF"
+    Egypt: "EGY"
+    Ethiopia: "ETH"
+    Iran: "IRN"
+    Saudi Arabia: "SAU"
+    UAE: "ARE"
+    Indonesia: "IDN"
+    United States: "USA"
+    United Kingdom: "GBR"
+
+temporal_scope:
+  news_start: "2000-01-01"
+  news_end: "2026-11-11"
+  panel_start: "2010-01-01"
+  panel_end: "2026-08-01"
+
+external_fred_series:
+  global_vix_daily: "VIXCLS"
+  global_dxy_broad_daily: "DTWEXBGS"
+  global_brent_daily: "DCOILBRENTEU"
+  global_wti_daily: "DCOILWTICO"
+  us_epu_monthly: "USEPUINDXM"
+  uk_epu_monthly: "UKEPUINDXM"
+  us_cpi_monthly: "CPIAUCSL"
+  uk_cpi_monthly: "GBRCPIALLMINMEI"
+  us_policy_rate_monthly: "FEDFUNDS"
+  uk_policy_rate_monthly: "IRSTCI01GBM156N"
+  us_uk_fx_monthly: "EXUSUK"
+  us_10y_yield_monthly: "GS10"
+  uk_10y_yield_monthly: "IRLTLT01GBM156N"
+  em_sovereign_corp_oas_daily: "BAMLEMCBPIOAS"
+  us_hy_oas_daily: "BAMLH0A0HYM2"
+  brazil_10y_yield_monthly: "IRLTLT01BRM156N"
+  russia_10y_yield_monthly: "IRLTLT01RUM156N"
+  india_10y_yield_monthly: "INDIRLTLT01STM"
+  south_africa_10y_yield_monthly: "IRLTLT01ZAM156N"
+
+cleaning_rules:
+  zero_as_missing_inflation: true
+  zero_as_missing_epu: true
+  strip_citation_footer: true
+  max_short_gap_interp_months: 1
+  allow_backward_fill: false
