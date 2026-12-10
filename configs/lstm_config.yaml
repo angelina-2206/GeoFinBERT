@@ -1,0 +1,42 @@
+# ==============================================================================
+# GPR-LSTM & Deep/ML Sequence Forecasting Configuration (Draft.pdf Sec 4.4-4.6)
+# ==============================================================================
+seed: 42
+
+initial_spec:
+  sequence_length: 30
+  hidden_dim: 128
+  num_layers: 2
+  dropout: 0.2
+  learning_rate: 0.001
+  weight_decay: 1.0e-5
+  batch_size: 32
+  max_epochs: 100
+  early_stopping_patience: 10
+  grad_clip_norm: 1.0
+
+# Conservative low-capacity sensitivity spec for 200-month sample control
+conservative_spec:
+  sequence_length: 12
+  hidden_dim: 64
+  num_layers: 2
+  dropout: 0.25
+  learning_rate: 0.001
+  weight_decay: 1.0e-4
+  batch_size: 16
+  max_epochs: 100
+  early_stopping_patience: 10
+  grad_clip_norm: 1.0
+
+scaling:
+  method: "standard"
+  fit_on_train_only: true
+  clip_zscore: 8.0
+
+targets:
+  primary: ["return", "volatility"]
+  secondary: ["price"]
+
+paths:
+  checkpoint_dir: "models/checkpoints/gpr_lstm"
+  outputs_dir: "models/outputs"

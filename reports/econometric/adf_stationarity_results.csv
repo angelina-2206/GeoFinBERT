@@ -1,0 +1,98 @@
+Variable,Country,Transformation,ADF statistic,p-value,Critical values,Lag,Observations,PP_stat,PP_pvalue,KPSS_stat,KPSS_pvalue,Decision
+gold_price,Global/Investor,Level (USD/oz),1.0812,0.9951,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,199,0.8199,0.9945,1.1655,0.01,Non-stationary I(1) candidate
+gold_ret_pct,Global/Investor,Log Return (%),-15.1294,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,198,-15.1834,0.0,0.348,0.0996,Stationary I(0) (Reject unit root)
+oil_price,Global/Investor,Level (USD/bbl),-2.4414,0.1304,"1%:-3.46, 5%:-2.88, 10%:-2.57",1.0,195,-1.9449,0.3127,0.3675,0.0912,Non-stationary I(1) candidate
+oil_ret_pct,Global/Investor,Log Return (%),-10.7249,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",1.0,194,-8.7155,0.0,0.0903,0.1,Stationary I(0) (Reject unit root)
+gold_rv_monthly,Global/Investor,Realized Volatility,-3.2697,0.0163,"1%:-3.46, 5%:-2.88, 10%:-2.57",4.0,195,-9.8711,0.0,0.2732,0.1,Stationary I(0) (Reject unit root)
+oil_rv_monthly,Global/Investor,Realized Volatility,-7.9383,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",1.0,198,-7.1159,0.0,0.3569,0.0957,Stationary I(0) (Reject unit root)
+gpr_global,Global/Investor,Level,-1.7182,0.4218,"1%:-3.47, 5%:-2.88, 10%:-2.57",8.0,191,-6.7077,0.0,1.1843,0.01,Non-stationary I(1) candidate
+gpr_us,Global/Investor,Level,-1.0864,0.7205,"1%:-3.47, 5%:-2.88, 10%:-2.57",8.0,191,-6.679,0.0,1.3224,0.01,Non-stationary I(1) candidate
+gpr_uk,Global/Investor,Level,-5.1335,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",1.0,198,-7.0595,0.0,1.1191,0.01,Stationary I(0) (Reject unit root)
+gprt,Global/Investor,Level,-0.6497,0.8594,"1%:-3.47, 5%:-2.88, 10%:-2.58",11.0,188,-6.3327,0.0,1.0298,0.01,Non-stationary I(1) candidate
+gpra,Global/Investor,Level,-2.3513,0.1559,"1%:-3.46, 5%:-2.88, 10%:-2.57",5.0,194,-6.9373,0.0,0.9389,0.01,Non-stationary I(1) candidate
+vix,Global/Investor,Level (Monthly Mean),-5.5304,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,199,-5.7189,0.0,0.1784,0.1,Stationary I(0) (Reject unit root)
+dxy_broad,Global/Investor,Level,-1.3225,0.6188,"1%:-3.46, 5%:-2.88, 10%:-2.57",3.0,196,-1.2606,0.6511,1.8229,0.01,Non-stationary I(1) candidate
+dxy_ret_pct,Global/Investor,Log Return (%),-7.9021,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",2.0,196,-9.1665,0.0,0.1144,0.1,Stationary I(0) (Reject unit root)
+epu_us,Global/Investor,Level,-3.0565,0.0299,"1%:-3.46, 5%:-2.88, 10%:-2.57",3.0,196,-4.5593,0.0001,0.4763,0.047,Stationary I(0) (Reject unit root)
+us_sent_mean,Global/Investor,"Monthly Score [-1,1]",,,N/A,,0,,,,,Insufficient observations
+uk_sent_mean,Global/Investor,"Monthly Score [-1,1]",,,N/A,,0,,,,,Insufficient observations
+gold_price,Global/Investor,First Difference,-2.8598,0.0502,"1%:-3.47, 5%:-2.88, 10%:-2.58",10.0,188,-13.3896,0.0,0.3674,0.0912,Non-stationary I(1) candidate
+oil_price,Global/Investor,First Difference,-7.9714,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",2.0,193,-8.9783,0.0,0.1608,0.1,Stationary I(0) (Reject unit root)
+dxy_broad,Global/Investor,First Difference,-8.1822,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",2.0,196,-9.0659,0.0,0.1357,0.1,Stationary I(0) (Reject unit root)
+country_gpr,Brazil,Level,-2.4723,0.1224,"1%:-3.47, 5%:-2.88, 10%:-2.57",8.0,191,-11.9041,0.0,1.0743,0.01,Non-stationary I(1) candidate
+inflation_yoy,Brazil,YoY %,-2.831,0.054,"1%:-3.47, 5%:-2.88, 10%:-2.58",13.0,169,-2.5734,0.0986,0.1075,0.1,Non-stationary I(1) candidate
+fx_usd,Brazil,Level (Per USD),-1.0864,0.7205,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,199,-1.0571,0.7338,1.963,0.01,Non-stationary I(1) candidate
+fx_log_change_pct,Brazil,Log Change (%),-15.1708,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,198,-15.1385,0.0,0.1146,0.1,Stationary I(0) (Reject unit root)
+interest_rate,Brazil,Level (% p.a.),-2.8028,0.0579,"1%:-3.46, 5%:-2.88, 10%:-2.57",6.0,193,-1.9425,0.3138,0.2132,0.1,Non-stationary I(1) candidate
+interest_rate,Brazil,First Difference,-3.267,0.0164,"1%:-3.46, 5%:-2.88, 10%:-2.57",5.0,193,-14.6662,0.0,0.1401,0.1,Stationary I(0) (Reject unit root)
+sovereign_risk_spread,Brazil,Spread vs US 10Y (%),,,N/A,,0,,,,,Insufficient observations
+country_gpr,China,Level,-3.3826,0.0116,"1%:-3.46, 5%:-2.88, 10%:-2.57",3.0,196,-7.9124,0.0,1.2901,0.01,Stationary I(0) (Reject unit root)
+inflation_yoy,China,YoY %,-1.5668,0.5003,"1%:-3.47, 5%:-2.88, 10%:-2.58",12.0,168,-2.5563,0.1023,0.9082,0.01,Non-stationary I(1) candidate
+fx_usd,China,Level (Per USD),-2.0627,0.2598,"1%:-3.46, 5%:-2.88, 10%:-2.57",1.0,198,-1.9516,0.3096,1.143,0.01,Non-stationary I(1) candidate
+fx_log_change_pct,China,Log Change (%),-10.9175,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,198,-10.7379,0.0,0.0928,0.1,Stationary I(0) (Reject unit root)
+interest_rate,China,Level (% p.a.),-0.8581,0.8014,"1%:-3.46, 5%:-2.88, 10%:-2.57",6.0,193,-0.3685,0.9125,1.8689,0.01,Non-stationary I(1) candidate
+interest_rate,China,First Difference,-3.2403,0.0178,"1%:-3.46, 5%:-2.88, 10%:-2.57",5.0,193,-14.5989,0.0,0.2149,0.1,Stationary I(0) (Reject unit root)
+sovereign_risk_spread,China,Spread vs US 10Y (%),,,N/A,,0,,,,,Insufficient observations
+country_gpr,Egypt,Level,-3.9126,0.0019,"1%:-3.46, 5%:-2.88, 10%:-2.57",4.0,195,-7.3012,0.0,0.1825,0.1,Stationary I(0) (Reject unit root)
+inflation_yoy,Egypt,YoY %,-1.687,0.4378,"1%:-3.47, 5%:-2.88, 10%:-2.58",2.0,162,-1.6964,0.4366,0.4271,0.0655,Non-stationary I(1) candidate
+fx_usd,Egypt,Level (Per USD),0.4985,0.9848,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,199,0.5832,0.9893,1.6468,0.01,Non-stationary I(1) candidate
+fx_log_change_pct,Egypt,Log Change (%),-14.4236,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,198,-14.4222,0.0,0.0864,0.1,Stationary I(0) (Reject unit root)
+interest_rate,Egypt,Level (% p.a.),-1.1511,0.6943,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,199,-1.5392,0.5181,1.075,0.01,Non-stationary I(1) candidate
+interest_rate,Egypt,First Difference,-14.043,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,198,-14.5189,0.0,0.0939,0.1,Stationary I(0) (Reject unit root)
+sovereign_risk_spread,Egypt,Spread vs US 10Y (%),,,N/A,,0,,,,,Insufficient observations
+country_gpr,Ethiopia,Level,-2.197,0.2073,"1%:-3.47, 5%:-2.88, 10%:-2.58",13.0,186,-11.3689,0.0,0.3376,0.1,Non-stationary I(1) candidate
+inflation_yoy,Ethiopia,YoY %,-1.4306,0.5675,"1%:-3.48, 5%:-2.88, 10%:-2.58",14.0,133,-1.3161,0.6263,1.2589,0.01,Non-stationary I(1) candidate
+fx_usd,Ethiopia,Level (Per USD),2.1945,0.9989,"1%:-3.46, 5%:-2.88, 10%:-2.57",1.0,198,2.509,1.0,1.4169,0.01,Non-stationary I(1) candidate
+fx_log_change_pct,Ethiopia,Log Change (%),-12.8289,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,198,-12.8852,0.0,0.3424,0.1,Stationary I(0) (Reject unit root)
+interest_rate,Ethiopia,Level (% p.a.),0.0372,0.9615,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,199,0.259,0.976,1.3735,0.01,Non-stationary I(1) candidate
+interest_rate,Ethiopia,First Difference,-14.1478,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,198,-14.1883,0.0,0.2029,0.1,Stationary I(0) (Reject unit root)
+sovereign_risk_spread,Ethiopia,Spread vs US 10Y (%),,,N/A,,0,,,,,Insufficient observations
+country_gpr,India,Level,-7.2097,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,199,-8.3071,0.0,0.8906,0.01,Stationary I(0) (Reject unit root)
+inflation_yoy,India,YoY %,-1.7764,0.3923,"1%:-3.47, 5%:-2.88, 10%:-2.58",12.0,169,-3.3317,0.0136,1.1768,0.01,Non-stationary I(1) candidate
+fx_usd,India,Level (Per USD),-0.1949,0.9391,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,199,0.1013,0.9658,2.0038,0.01,Non-stationary I(1) candidate
+fx_log_change_pct,India,Log Change (%),-14.4802,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,198,-15.0959,0.0,0.0493,0.1,Stationary I(0) (Reject unit root)
+interest_rate,India,Level (% p.a.),-1.4829,0.542,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,199,-1.957,0.3071,0.7813,0.01,Non-stationary I(1) candidate
+interest_rate,India,First Difference,-14.0016,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,198,-14.6519,0.0,0.2832,0.1,Stationary I(0) (Reject unit root)
+sovereign_risk_spread,India,Spread vs US 10Y (%),-0.4701,0.8977,"1%:-3.47, 5%:-2.88, 10%:-2.58",4.0,172,-0.4455,0.8994,1.5832,0.01,Non-stationary I(1) candidate
+country_gpr,Indonesia,Level,-4.2769,0.0005,"1%:-3.46, 5%:-2.88, 10%:-2.57",3.0,196,-11.9541,0.0,0.6852,0.0149,Stationary I(0) (Reject unit root)
+inflation_yoy,Indonesia,YoY %,-1.1778,0.6831,"1%:-3.47, 5%:-2.88, 10%:-2.58",12.0,170,-1.8289,0.3686,1.0301,0.01,Non-stationary I(1) candidate
+fx_usd,Indonesia,Level (Per USD),-0.4418,0.9029,"1%:-3.47, 5%:-2.88, 10%:-2.58",14.0,185,-11.8986,0.0,1.9014,0.01,Non-stationary I(1) candidate
+fx_log_change_pct,Indonesia,Log Change (%),-6.0574,0.0,"1%:-3.47, 5%:-2.88, 10%:-2.58",15.0,183,-60.6223,0.0,0.0328,0.1,Stationary I(0) (Reject unit root)
+interest_rate,Indonesia,Level (% p.a.),-1.657,0.4534,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,199,-2.0701,0.2575,0.6869,0.0147,Non-stationary I(1) candidate
+interest_rate,Indonesia,First Difference,-14.0029,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,198,-14.2857,0.0,0.0906,0.1,Stationary I(0) (Reject unit root)
+sovereign_risk_spread,Indonesia,Spread vs US 10Y (%),,,N/A,,0,,,,,Insufficient observations
+country_gpr,Iran,Level,0.9675,0.9939,"1%:-3.47, 5%:-2.88, 10%:-2.57",10.0,189,-6.6532,0.0,0.4594,0.0516,Non-stationary I(1) candidate
+inflation_yoy,Iran,YoY %,-1.3053,0.6268,"1%:-3.47, 5%:-2.88, 10%:-2.58",14.0,168,-2.0161,0.2806,0.7434,0.01,Non-stationary I(1) candidate
+fx_usd,Iran,Level (Per USD),-0.0571,0.9535,"1%:-3.47, 5%:-2.88, 10%:-2.58",1.0,165,0.6536,0.9911,0.5087,0.0397,Non-stationary I(1) candidate
+fx_log_change_pct,Iran,Log Change (%),-12.8653,0.0,"1%:-3.47, 5%:-2.88, 10%:-2.58",0.0,163,-12.8826,0.0,0.2129,0.1,Stationary I(0) (Reject unit root)
+interest_rate,Iran,Level (% p.a.),-0.1736,0.9416,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,199,-0.0217,0.9556,1.8957,0.01,Non-stationary I(1) candidate
+interest_rate,Iran,First Difference,-14.1941,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,198,-14.2917,0.0,0.1207,0.1,Stationary I(0) (Reject unit root)
+sovereign_risk_spread,Iran,Spread vs US 10Y (%),,,N/A,,0,,,,,Insufficient observations
+country_gpr,Russia,Level,-2.3375,0.1602,"1%:-3.46, 5%:-2.88, 10%:-2.57",5.0,194,-4.615,0.0001,0.8364,0.01,Non-stationary I(1) candidate
+inflation_yoy,Russia,YoY %,-0.9418,0.7739,"1%:-3.48, 5%:-2.88, 10%:-2.58",13.0,133,-1.6543,0.4587,0.2895,0.1,Non-stationary I(1) candidate
+fx_usd,Russia,Level (Per USD),-1.4213,0.572,"1%:-3.46, 5%:-2.88, 10%:-2.57",3.0,196,-1.2642,0.6496,1.8195,0.01,Non-stationary I(1) candidate
+fx_log_change_pct,Russia,Log Change (%),-8.7097,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",2.0,196,-12.4049,0.0,0.0602,0.1,Stationary I(0) (Reject unit root)
+interest_rate,Russia,Level (% p.a.),-1.715,0.4234,"1%:-3.46, 5%:-2.88, 10%:-2.57",6.0,193,-1.7385,0.4146,0.7265,0.0111,Non-stationary I(1) candidate
+interest_rate,Russia,First Difference,-5.4665,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",5.0,193,-14.0163,0.0,0.0825,0.1,Stationary I(0) (Reject unit root)
+sovereign_risk_spread,Russia,Spread vs US 10Y (%),-1.8078,0.3766,"1%:-3.50, 5%:-2.89, 10%:-2.58",1.0,100,-1.7297,0.4192,0.7223,0.0115,Non-stationary I(1) candidate
+country_gpr,Saudi Arabia,Level,-3.685,0.0043,"1%:-3.46, 5%:-2.88, 10%:-2.57",3.0,196,-9.9193,0.0,0.3388,0.1,Stationary I(0) (Reject unit root)
+inflation_yoy,Saudi Arabia,YoY %,-2.584,0.0963,"1%:-3.47, 5%:-2.88, 10%:-2.58",12.0,170,-2.82,0.0555,0.5343,0.0339,Non-stationary I(1) candidate
+fx_usd,Saudi Arabia,Level (Per USD),-0.5664,0.8784,"1%:-3.47, 5%:-2.88, 10%:-2.58",13.0,186,-12.0631,0.0,0.2738,0.1,Non-stationary I(1) candidate
+fx_log_change_pct,Saudi Arabia,Log Change (%),-5.9823,0.0,"1%:-3.47, 5%:-2.88, 10%:-2.58",13.0,185,-24.6959,0.0,0.2657,0.1,Stationary I(0) (Reject unit root)
+interest_rate,Saudi Arabia,Level (% p.a.),-1.796,0.3824,"1%:-3.46, 5%:-2.88, 10%:-2.57",4.0,195,-1.5342,0.5207,0.9068,0.01,Non-stationary I(1) candidate
+interest_rate,Saudi Arabia,First Difference,-4.2292,0.0006,"1%:-3.46, 5%:-2.88, 10%:-2.57",3.0,195,-15.3118,0.0,0.0922,0.1,Stationary I(0) (Reject unit root)
+sovereign_risk_spread,Saudi Arabia,Spread vs US 10Y (%),,,N/A,,0,,,,,Insufficient observations
+country_gpr,South Africa,Level,-2.5637,0.1007,"1%:-3.47, 5%:-2.88, 10%:-2.58",12.0,187,-9.9159,0.0,0.6198,0.0208,Non-stationary I(1) candidate
+inflation_yoy,South Africa,YoY %,-2.5865,0.0958,"1%:-3.47, 5%:-2.88, 10%:-2.58",13.0,167,-2.5751,0.0982,0.1072,0.1,Non-stationary I(1) candidate
+fx_usd,South Africa,Level (Per USD),-1.5381,0.5146,"1%:-3.46, 5%:-2.88, 10%:-2.57",2.0,197,-1.4777,0.5491,1.8697,0.01,Non-stationary I(1) candidate
+fx_log_change_pct,South Africa,Log Change (%),-16.2993,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",0.0,198,-16.5133,0.0,0.1667,0.1,Stationary I(0) (Reject unit root)
+interest_rate,South Africa,Level (% p.a.),-2.3615,0.1529,"1%:-3.46, 5%:-2.88, 10%:-2.57",6.0,193,-2.1079,0.2419,0.3009,0.1,Non-stationary I(1) candidate
+interest_rate,South Africa,First Difference,-5.1326,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",3.0,195,-15.2375,0.0,0.1307,0.1,Stationary I(0) (Reject unit root)
+sovereign_risk_spread,South Africa,Spread vs US 10Y (%),-1.4671,0.5497,"1%:-3.46, 5%:-2.88, 10%:-2.57",2.0,197,-1.5495,0.5129,0.646,0.0185,Non-stationary I(1) candidate
+country_gpr,UAE,Level,1.5769,0.9978,"1%:-3.47, 5%:-2.88, 10%:-2.57",9.0,190,-8.5731,0.0,0.9151,0.01,Non-stationary I(1) candidate
+inflation_yoy,UAE,YoY %,-2.004,0.2848,"1%:-3.47, 5%:-2.88, 10%:-2.58",12.0,167,-2.7039,0.0733,0.1067,0.1,Non-stationary I(1) candidate
+fx_usd,UAE,Level (Per USD),-2.031,0.2731,"1%:-3.46, 5%:-2.88, 10%:-2.57",6.0,193,-11.561,0.0,0.4879,0.0444,Non-stationary I(1) candidate
+fx_log_change_pct,UAE,Log Change (%),-10.3123,0.0,"1%:-3.46, 5%:-2.88, 10%:-2.57",5.0,193,-38.1749,0.0,0.188,0.1,Stationary I(0) (Reject unit root)
+interest_rate,UAE,Level (% p.a.),-1.7114,0.4252,"1%:-3.46, 5%:-2.88, 10%:-2.57",6.0,193,-1.2516,0.6551,1.4795,0.01,Non-stationary I(1) candidate
+interest_rate,UAE,First Difference,-4.4837,0.0002,"1%:-3.46, 5%:-2.88, 10%:-2.57",3.0,195,-15.3474,0.0,0.0964,0.1,Stationary I(0) (Reject unit root)
+sovereign_risk_spread,UAE,Spread vs US 10Y (%),,,N/A,,0,,,,,Insufficient observations

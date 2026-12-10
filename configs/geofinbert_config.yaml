@@ -1,0 +1,52 @@
+# ==============================================================================
+# GeoFinBERT Stage 1 (DAPT) & Stage 2 (Supervised Sentiment) Configuration
+# ==============================================================================
+project:
+  name: "GeoFinBERT"
+  version: "2.0.0"
+  seed: 42
+
+model:
+  base_model_name: "ProsusAI/finbert"
+  tokenizer_name: "ProsusAI/finbert"
+  max_seq_length: 128
+  num_labels: 3
+  label2id:
+    positive: 0
+    negative: 1
+    neutral: 2
+  id2label:
+    0: "positive"
+    1: "negative"
+    2: "neutral"
+
+stage1_dapt:
+  output_dir: "models/checkpoints/GeoFinBERT-DAPT"
+  mlm_probability: 0.15
+  num_train_epochs: 3
+  per_device_train_batch_size: 16
+  per_device_eval_batch_size: 32
+  learning_rate: 3.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.10
+  fp16: true
+
+stage2_finetuning:
+  baseline_output_dir: "models/checkpoints/FinBERT-Baseline"
+  adapted_output_dir: "models/checkpoints/GeoFinBERT"
+  use_class_weights: true
+  class_weight_method: "balanced"
+  num_train_epochs: 4
+  per_device_train_batch_size: 16
+  per_device_eval_batch_size: 32
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.10
+  early_stopping_patience: 3
+  fp16: true
+
+sentiment_pipeline:
+  batch_size: 32
+  min_monthly_articles_regression: 10
+  extreme_negative_threshold: -0.50
+  rolling_window_months: 3

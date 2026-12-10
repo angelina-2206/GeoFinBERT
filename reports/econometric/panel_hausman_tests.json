@@ -1,0 +1,16 @@
+[
+  {
+    "specification": "BRICS_Panel_Gold",
+    "hausman_chi2": 16.3431,
+    "df": 7,
+    "p_value": 0.0222,
+    "recommendation": "Fixed Effects preferred"
+  },
+  {
+    "specification": "BRICS_Panel_Oil",
+    "hausman_chi2": 5.6992,
+    "df": 7,
+    "p_value": 0.5753,
+    "recommendation": "Random Effects not rejected"
+  }
+]

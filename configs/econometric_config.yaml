@@ -1,0 +1,48 @@
+# ==============================================================================
+# Econometric Analysis, Stationarity & Volatility Configuration (Draft.pdf Sec 4 & 5)
+# ==============================================================================
+seed: 42
+
+stationarity:
+  significance_level: 0.05
+  adf_regression: "c"
+  max_lags: null
+  run_pp: true
+  run_kpss: true
+
+regressions:
+  cov_type: "HAC"
+  hac_maxlags: 3
+  separate_gprt_gpra: true
+  brics_countries:
+    - "Brazil"
+    - "Russia"
+    - "India"
+    - "China"
+    - "South Africa"
+    - "Egypt"
+    - "Ethiopia"
+    - "Iran"
+    - "Saudi Arabia"
+    - "UAE"
+    - "Indonesia"
+
+varx_svarx:
+  max_lags: 4
+  ic: "aic"
+  irf_periods: 12
+  fevd_periods: 12
+
+mediation:
+  bootstrap_samples: 1000
+  confidence_level: 0.95
+
+volatility_benchmarks:
+  garch_p: 1
+  garch_q: 1
+  var_alpha: 0.05
+  har_daily_lags: [1, 5, 22]
+
+safe_haven:
+  stress_quantiles: [0.05, 0.10]
+  gpr_high_quantile: 0.90

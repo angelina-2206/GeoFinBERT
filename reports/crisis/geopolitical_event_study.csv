@@ -1,0 +1,7 @@
+event,anchor_date,category,gold_cum_ret_pct_event_to_post,oil_cum_ret_pct_event_to_post,gpr_at_anchor,gpr_peak_in_window,us_sent_mean_window,uk_sent_mean_window
+Arab_Spring_Libya,2011-02-01,geopolitical_conflict,0.3859,23.9125,90.014,136.888,,
+Iran_Sanctions_2012,2012-01-01,geopolitical_sanctions,-0.8217,6.5766,79.635,92.446,,
+US_JCPOA_Exit,2018-05-01,geopolitical_sanctions,-7.9285,5.3653,125.667,125.667,,
+Russia_Ukraine_Invasion,2022-02-01,geopolitical_conflict,6.4403,25.1881,216.159,318.955,,
+Middle_East_Red_Sea,2023-10-01,geopolitical_conflict,6.5447,-21.4061,197.887,197.887,,
+Hormuz_Conflict_2026,2026-03-01,geopolitical_conflict,0.16,51.8611,330.177,330.177,,

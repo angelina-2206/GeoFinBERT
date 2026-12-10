@@ -1,0 +1,32 @@
+{
+  "oil": {
+    "n_obs": 196,
+    "breusch_godfrey_stat": 34.9408,
+    "breusch_godfrey_p": 0.0,
+    "breusch_pagan_stat": 28.5706,
+    "breusch_pagan_p": 0.0,
+    "jarque_bera_stat": 976.4664,
+    "jarque_bera_p": 0.0,
+    "vifs": {
+      "gpr_global": 1.057,
+      "vix": 1.798,
+      "dxy_ret_pct": 1.224,
+      "epu_us": 1.841
+    }
+  },
+  "gold": {
+    "n_obs": 199,
+    "breusch_godfrey_stat": 4.6807,
+    "breusch_godfrey_p": 0.0963,
+    "breusch_pagan_stat": 8.1052,
+    "breusch_pagan_p": 0.0878,
+    "jarque_bera_stat": 2.229,
+    "jarque_bera_p": 0.3281,
+    "vifs": {
+      "gpr_global": 1.069,
+      "vix": 1.784,
+      "dxy_ret_pct": 1.221,
+      "epu_us": 1.832
+    }
+  }
+}

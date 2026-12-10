@@ -1,0 +1,10 @@
+{
+  "oil": {
+    "status": "Insufficient observations",
+    "n_obs": 0
+  },
+  "gold": {
+    "status": "Insufficient observations",
+    "n_obs": 0
+  }
+}

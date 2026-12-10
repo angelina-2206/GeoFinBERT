@@ -243,27 +243,37 @@ This repository extends GeoFinBERT into a complete, strictly causal multi-stage 
 
 ### Integrated End-to-End Execution Pipeline
 ```bash
-# Phase 1 & 2: Extract archives, collect FRED/Iacoviello/Yahoo sources & build coverage report
-python scripts/collect_data.py
+# Phase 1-2: Audit data, collect FRED/Iacoviello/Yahoo series & build integrated D_{i,t} + G_t datasets
+python scripts/collect_macro_data.py
+python scripts/build_integrated_dataset.py
 
-# Phase 3 & 4: Tag US/UK/BRICS+ geography, run GeoFinBERT inference & aggregate lagged sentiment features
-python scripts/run_inference.py
+# Phase 3: Descriptive stats, ADF/PP/KPSS unit-root suite & Country/Panel/VARX econometrics
+python scripts/run_adf_tests.py
+python scripts/run_country_regressions.py
 
-# Phase 5 & 6: Build leak-free unified datasets (US/UK Monthly, US/UK Daily, 11 BRICS+ Panel)
-python scripts/build_dataset.py
+# Phase 4-5: GeoFinBERT DAPT + Fine-Tuning + Full Inference + US/UK/BRICS Sentiment Features (GPU for full run)
+python scripts/train_geofinbert.py --stage both
+python scripts/run_finbert_inference.py
+python scripts/build_sentiment_features.py
+python scripts/build_integrated_dataset.py
 
-# Phase 7-10: Run Progressive Ablations (Models A-E), Geo-Sentiment Ablations, Econometric Benchmarks & Statistical Tests
-python scripts/train_lstm.py --mode monthly
-python scripts/train_lstm.py --mode daily
+# Phase 6-11: Controlled 5-Model Ablation, GARCH/EGARCH/GJR-GARCH/HAR-RV/XGBoost/Transformer & Final Paper Outputs
+python scripts/run_ablation.py --seq_len 12 --hidden_dim 64 --max_epochs 100
 python scripts/train_lstm.py --mode brics
-
-# Phase 11: Generate publication figures & final evaluation report
-python scripts/generate_research_report.py
+python scripts/generate_report.py
 ```
 
-### Verification & Unit Tests
+### Google Colab Execution Order (18 Modular Notebooks)
+Execute sequentially in Google Colab with Google Drive mounted (`/content/drive/MyDrive/GeoFinBERT`):
+1. `notebooks/00_environment_setup.ipynb` -> `01_repository_and_data_audit.ipynb` -> `02_macro_data_collection.ipynb`
+2. `notebooks/03_descriptive_and_adf_analysis.ipynb` -> `04_country_wise_econometrics.ipynb`
+3. **GPU Recommended**: `05_geofinbert_dapt.ipynb` -> `06_geofinbert_supervised_finetuning.ipynb` -> `07_finbert_sentiment_inference.ipynb`
+4. `08_us_uk_sentiment_analysis.ipynb` -> `09_country_targeted_sentiment.ipynb` -> `10_sentiment_determinants_and_mediation.ipynb` -> `11_integrated_dataset.ipynb`
+5. `12_gold_gpr_lstm.ipynb` -> `13_oil_gpr_lstm.ipynb` -> `14_ablation_and_benchmarking.ipynb` -> `15_feature_importance.ipynb` -> `16_crisis_and_safe_haven_analysis.ipynb` -> `17_final_research_results.ipynb`
+
+### Automated Verification Suite (15 Tests)
 ```bash
-pytest tests/test_pipeline.py
+python -m pytest tests/ -v
 ```
 
 ---

@@ -7,6 +7,8 @@ paths:
   raw_primary_dir: "data/raw/primarayVardatan1"
   raw_macro_dir: "data/raw/macro_economicdata"
   raw_external_dir: "data/raw/external"
+  external_dir: "data/external"
+  sentiment_dir: "data/sentiment"
   interim_dir: "data/interim"
   processed_dir: "data/processed"
   splits_dir: "data/splits"

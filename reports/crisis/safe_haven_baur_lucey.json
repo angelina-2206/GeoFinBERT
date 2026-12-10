@@ -1,0 +1,12 @@
+{
+  "n_obs": 196,
+  "r_squared": 0.0167,
+  "hedge_coef_oil_ret": 0.0151,
+  "hedge_pvalue": 0.7358,
+  "safe_haven_crash_interaction": 0.0359,
+  "safe_haven_crash_pvalue": 0.5342,
+  "high_gpr_dummy_coef": 0.4981,
+  "high_gpr_dummy_pvalue": 0.5917,
+  "high_vix_dummy_coef": 1.5277,
+  "high_vix_dummy_pvalue": 0.1841
+}

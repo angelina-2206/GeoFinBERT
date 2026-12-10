@@ -1,0 +1,11 @@
+# ==============================================================================
+# Google Colab & Google Drive Persistence Configuration
+# ==============================================================================
+colab:
+  drive_mount_path: "/content/drive"
+  project_dir: "/content/drive/MyDrive/GeoFinBERT"
+  repo_url: "https://github.com/angelina-2206/GeoFinBERT.git"
+  use_mixed_precision: true
+  resume_checkpoints: true
+  batch_size_inference: 64
+  save_intermediate_to_drive: true
