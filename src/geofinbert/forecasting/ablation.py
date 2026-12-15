@@ -1,7 +1,9 @@
 """
-Controlled 5-Model Ablation & Full Econometric/ML Benchmark Runner (Draft.pdf Sec 4.5 & Part 9).
+Controlled 5-Model Ablation, Feature-Matched Sentiment Control, H6 GARCH Asymmetry Export,
+Econometric/ML Benchmark Runner & Statistical Tests (DM vs LSTM-Base AND DM vs No-Change).
 """
 
+import json
 from typing import Any, Dict, List, Optional
 import os
 import numpy as np
@@ -16,7 +18,6 @@ from geofinbert.forecasting.evaluation import (
     evaluate_var_violations,
     diebold_mariano_test,
     clark_west_test,
-    model_confidence_set,
 )
 from geofinbert.volatility.garch import forecast_garch_family
 from geofinbert.volatility.gjr_garch import forecast_gjr_garch
@@ -33,6 +34,9 @@ ABLATION_GROUPS: List[tuple] = [
     ("GPR-LSTM", ["commodity", "gpr", "sentiment"], "us_uk"),
     ("GPR-LSTM-Extended", ["commodity", "gpr", "sentiment", "macro", "global"], "us_uk"),
 ]
+
+# Non-variance linear/tree level models omit QLIKE (reported for positive variance models only)
+LINEAR_NON_VARIANCE_MODELS = {"No-Change", "ARIMA", "ARIMAX", "XGBoost"}
 
 
 def get_ablation_feature_cols(df: pd.DataFrame, commodity: str, groups: List[str], sent_scope: str = "us_uk") -> List[str]:
@@ -76,6 +80,24 @@ def run_no_change_benchmark(df: pd.DataFrame, current_col: str, test_dates: pd.D
     return vals.astype(np.float32)
 
 
+def _create_feature_matched_permuted_control(
+    global_df: pd.DataFrame,
+    sentiment_cols: List[str],
+    seed: int = 42,
+) -> pd.DataFrame:
+    """
+    Create exact dimensionality-matched control dataframe by permuting sentiment columns
+    across dates (preserving exact marginal distribution & parameter count while removing timing signal).
+    """
+    rng = np.random.default_rng(seed)
+    ctrl_df = global_df.copy()
+    perm_idx = rng.permutation(len(ctrl_df))
+    for c in sentiment_cols:
+        if c in ctrl_df.columns:
+            ctrl_df[c] = ctrl_df[c].iloc[perm_idx].values
+    return ctrl_df
+
+
 def run_complete_global_ablation_and_benchmarks(
     global_df: pd.DataFrame,
     splits: Dict[str, str],
@@ -90,13 +112,11 @@ def run_complete_global_ablation_and_benchmarks(
     seed: int = 42,
 ) -> Dict[str, pd.DataFrame]:
     """
-    Execute the complete controlled ablation study (Draft.pdf Table 2 & 3) on Global dataset G_t:
-      - 5 nested ablations + US_only vs UK_only sentiment checks
-      - No-change, ARIMA, ARIMAX, GARCH(1,1), ARIMA-GARCH, EGARCH, GJR-GARCH, HAR-RV, HAR-RV-X, XGBoost, Transformer
-      - Formal Diebold-Mariano, Clark-West, Model Confidence Set, VaR violations & Crisis breakdowns
+    Execute the complete controlled ablation study (Draft.pdf Table 2 & 3) on Global dataset G_t.
     """
     os.makedirs(out_dir, exist_ok=True)
     metric_rows, stat_rows, crisis_rows = [], [], []
+    h6_param_rows, h6_summary_rows, scale_check_rows = [], [], []
 
     for commodity in ("gold", "oil"):
         for task in ("return", "volatility"):
@@ -142,20 +162,40 @@ def run_complete_global_ablation_and_benchmarks(
                 row.update({"commodity": commodity, "task": task, "model": m_name, "seq_len": seq_len, "n_features": bundle["X_train"].shape[-1]})
                 metric_rows.append(row)
 
+            # Feature-matched control for LSTM-Sentiment (exact same n_features, permuted sentiment timing)
+            sent_feats_all = get_ablation_feature_cols(global_df, commodity, ["commodity", "sentiment"], sent_scope="us_uk")
+            only_sent = [c for c in sent_feats_all if c not in get_ablation_feature_cols(global_df, commodity, ["commodity"])]
+            if sent_feats_all and only_sent:
+                ctrl_df = _create_feature_matched_permuted_control(global_df, only_sent, seed=seed)
+                ctrl_bundle = build_chronological_sequences(
+                    ctrl_df, sent_feats_all, target_col, seq_len=seq_len,
+                    train_end=splits["train_end"], val_start=splits["val_start"],
+                    val_end=splits["val_end"], test_start=splits["test_start"], test_end=splits["test_end"],
+                )
+                if len(ctrl_bundle["X_test"]) >= 5:
+                    cres = train_and_evaluate_lstm(
+                        ctrl_bundle, experiment_name=f"global_seq{seq_len}_{commodity}_{task}_LSTM-Sentiment-MatchedControl",
+                        checkpoint_dir=checkpoint_dir, hidden_dim=hidden_dim, num_layers=num_layers,
+                        dropout=dropout, max_epochs=max_epochs, patience=patience, ensure_positive=ensure_pos, seed=seed,
+                    )
+                    yp_c = cres["predictions_df"]["y_pred"].values
+                    yt_c = cres["predictions_df"]["y_true"].values
+                    preds_map["LSTM-Sentiment-MatchedControl"] = yp_c
+                    crow = eval_fn(yt_c, yp_c)
+                    crow.update({"commodity": commodity, "task": task, "model": "LSTM-Sentiment-MatchedControl", "seq_len": seq_len, "n_features": ctrl_bundle["X_train"].shape[-1]})
+                    metric_rows.append(crow)
+
             if y_test_ref is None or test_dates_ref is None:
                 continue
 
-            # Transformer benchmark on GPR-LSTM-Extended features (or base)
             if ext_bundle is not None:
                 tr_res = train_and_evaluate_transformer(
                     ext_bundle, experiment_name=f"global_seq{seq_len}_{commodity}_{task}_Transformer",
                     checkpoint_dir=checkpoint_dir, max_epochs=max_epochs, patience=patience, ensure_positive=ensure_pos, seed=seed,
                 )
                 preds_map["Transformer"] = tr_res["predictions_df"]["y_pred"].values
-                xgb_p = run_xgboost_benchmark(ext_bundle, seed=seed, ensure_positive=ensure_pos)
-                preds_map["XGBoost"] = xgb_p
+                preds_map["XGBoost"] = run_xgboost_benchmark(ext_bundle, seed=seed, ensure_positive=ensure_pos)
 
-            # Classical benchmarks
             preds_map["No-Change"] = run_no_change_benchmark(global_df, cur_col, test_dates_ref)
             preds_map["ARIMA"] = run_arima_arimax_benchmark(global_df, target_col, test_dates_ref, exog_cols=None, ensure_positive=ensure_pos)
             exog_a = get_ablation_feature_cols(global_df, commodity, ["gpr", "sentiment"], sent_scope="us_uk")[:6]
@@ -163,16 +203,56 @@ def run_complete_global_ablation_and_benchmarks(
 
             if task == "volatility":
                 ret_col = f"{commodity}_ret_pct"
-                preds_map["GARCH(1,1)"] = forecast_garch_family(global_df, ret_col, test_dates_ref, vol_type="GARCH", mean_type="Constant")["predictions"]
-                preds_map["ARIMA-GARCH"] = forecast_garch_family(global_df, ret_col, test_dates_ref, vol_type="GARCH", mean_type="AR")["predictions"]
-                preds_map["EGARCH(1,1)"] = forecast_garch_family(global_df, ret_col, test_dates_ref, vol_type="EGARCH", mean_type="Constant")["predictions"]
-                preds_map["GJR-GARCH(1,1)"] = forecast_gjr_garch(global_df, ret_col, test_dates_ref)["predictions"]
+                g1 = forecast_garch_family(global_df, ret_col, test_dates_ref, vol_type="GARCH", mean_type="Constant", asset_name=commodity)
+                g2 = forecast_garch_family(global_df, ret_col, test_dates_ref, vol_type="GARCH", mean_type="AR", asset_name=commodity)
+                ge = forecast_garch_family(global_df, ret_col, test_dates_ref, vol_type="EGARCH", mean_type="Constant", asset_name=commodity)
+                gjr = forecast_gjr_garch(global_df, ret_col, test_dates_ref, asset_name=commodity)
+
+                preds_map["GARCH(1,1)"] = g1["predictions"]
+                preds_map["ARIMA-GARCH"] = g2["predictions"]
+                preds_map["EGARCH(1,1)"] = ge["predictions"]
+                preds_map["GJR-GARCH(1,1)"] = gjr["predictions"]
                 preds_map["HAR-RV"] = forecast_har_rv(global_df, cur_col, target_col, test_dates_ref, exog_cols=None)
                 preds_map["HAR-RV-X"] = forecast_har_rv(global_df, cur_col, target_col, test_dates_ref, exog_cols=exog_a)
+
+                # Save Hypothesis H6 Asymmetry & Parameter Estimates
+                h6_param_rows.extend(ge.get("param_table", []))
+                h6_param_rows.extend(gjr.get("param_table", []))
+                if gjr.get("leverage_test"):
+                    h6_summary_rows.append(gjr["leverage_test"])
+                for p in ge.get("param_table", []):
+                    if "gamma" in p["parameter"].lower():
+                        h6_summary_rows.append({
+                            "asset": commodity,
+                            "model": "EGARCH(1,1)",
+                            "gamma_1": p["coef"],
+                            "gamma_se": p["std_err"],
+                            "gamma_tstat": p["t_stat"],
+                            "gamma_pvalue": p["p_value"],
+                            "asymmetric_leverage_significant": bool(p["p_value"] < 0.05),
+                        })
+
+                # Volatility target vs GARCH/HAR scale check
+                for vname in ("GARCH(1,1)", "ARIMA-GARCH", "EGARCH(1,1)", "GJR-GARCH(1,1)", "HAR-RV", "HAR-RV-X"):
+                    arr = preds_map[vname]
+                    scale_check_rows.append({
+                        "commodity": commodity,
+                        "target_col": target_col,
+                        "model": vname,
+                        "y_true_mean": round(float(np.mean(y_test_ref)), 4),
+                        "y_true_std": round(float(np.std(y_test_ref)), 4),
+                        "y_pred_mean": round(float(np.mean(arr)), 4),
+                        "y_pred_min": round(float(np.min(arr)), 4),
+                        "y_pred_max": round(float(np.max(arr)), 4),
+                        "mean_ratio_true_over_pred": round(float(np.mean(y_test_ref) / max(np.mean(arr), 1e-8)), 4),
+                    })
 
             for bname in ("No-Change", "ARIMA", "ARIMAX", "GARCH(1,1)", "ARIMA-GARCH", "EGARCH(1,1)", "GJR-GARCH(1,1)", "HAR-RV", "HAR-RV-X", "XGBoost", "Transformer"):
                 if bname in preds_map and len(preds_map[bname]) == len(y_test_ref):
                     mr = eval_fn(y_test_ref, preds_map[bname])
+                    # Remove QLIKE for linear/non-variance models per standard econometric practice
+                    if task == "volatility" and bname in LINEAR_NON_VARIANCE_MODELS:
+                        mr["qlike"] = np.nan
                     mr.update({"commodity": commodity, "task": task, "model": bname, "seq_len": seq_len, "n_features": np.nan})
                     if task == "volatility":
                         ret_series = global_df.set_index("date").reindex(test_dates_ref)[f"{commodity}_ret_pct"].fillna(0.0).values
@@ -180,7 +260,6 @@ def run_complete_global_ablation_and_benchmarks(
                         mr.update({"var_violation_rate": var_res.get("var_violation_rate")})
                     metric_rows.append(mr)
 
-            # Save combined predictions
             pred_out = pd.DataFrame({"date": test_dates_ref, "y_true": y_test_ref})
             for k, v in preds_map.items():
                 if len(v) == len(pred_out):
@@ -189,21 +268,24 @@ def run_complete_global_ablation_and_benchmarks(
             pred_out = pd.concat([pred_out, reg], axis=1)
             pred_out.to_csv(os.path.join(out_dir, f"predictions_{commodity}_{task}.csv"), index=False)
 
-            # Diebold-Mariano & Clark-West vs LSTM-Base
-            if "LSTM-Base" in preds_map:
-                base_p = preds_map["LSTM-Base"]
+            # Diebold-Mariano & Clark-West against BOTH LSTM-Base and No-Change
+            for base_name in ("LSTM-Base", "No-Change"):
+                if base_name not in preds_map:
+                    continue
+                base_p = preds_map[base_name]
                 for mname, mp in preds_map.items():
-                    if mname == "LSTM-Base" or len(mp) != len(y_test_ref):
+                    if mname == base_name or len(mp) != len(y_test_ref):
                         continue
-                    dm = diebold_mariano_test(y_test_ref, mp, base_p, loss_type=loss_type)
-                    cw = clark_west_test(y_test_ref, base_p, mp) if "LSTM" in mname else {}
+                    use_loss = "mse" if (task == "volatility" and (base_name in LINEAR_NON_VARIANCE_MODELS or mname in LINEAR_NON_VARIANCE_MODELS)) else loss_type
+                    dm = diebold_mariano_test(y_test_ref, mp, base_p, loss_type=use_loss)
+                    cw = clark_west_test(y_test_ref, base_p, mp) if ("LSTM" in mname and base_name == "LSTM-Base") else {}
                     stat_rows.append({
-                        "commodity": commodity, "task": task, "model": mname, "baseline": "LSTM-Base",
+                        "commodity": commodity, "task": task, "model": mname, "baseline": base_name,
+                        "loss_fn": use_loss,
                         "dm_stat": dm.get("dm_stat"), "dm_pvalue": dm.get("p_value"),
                         "cw_stat": cw.get("cw_stat"), "cw_pvalue": cw.get("p_value_one_sided"),
                     })
 
-            # Crisis vs Normal comparison
             for reg_lbl, rmask in [
                 ("Geopolitical_Crisis", pred_out["is_geopolitical_crisis"] == True),
                 ("Normal_Periods", pred_out["shock_type"] == "normal"),
@@ -212,6 +294,8 @@ def run_complete_global_ablation_and_benchmarks(
                     for mname, mp in preds_map.items():
                         if len(mp) == len(pred_out):
                             cr = eval_fn(y_test_ref[rmask.values], mp[rmask.values])
+                            if task == "volatility" and mname in LINEAR_NON_VARIANCE_MODELS:
+                                cr["qlike"] = np.nan
                             cr.update({"commodity": commodity, "task": task, "regime": reg_lbl, "model": mname})
                             crisis_rows.append(cr)
 
@@ -220,5 +304,17 @@ def run_complete_global_ablation_and_benchmarks(
     c_df = pd.DataFrame(crisis_rows)
     m_df.to_csv(os.path.join(out_dir, "ablation_benchmark_metrics.csv"), index=False)
     s_df.to_csv(os.path.join(out_dir, "diebold_mariano_clark_west.csv"), index=False)
+    if not s_df.empty:
+        s_df[s_df["baseline"] == "No-Change"].to_csv(os.path.join(out_dir, "diebold_mariano_vs_no_change.csv"), index=False)
     c_df.to_csv(os.path.join(out_dir, "crisis_vs_normal_metrics.csv"), index=False)
+
+    if h6_param_rows:
+        pd.DataFrame(h6_param_rows).to_csv(os.path.join(out_dir, "h6_garch_asymmetry_params.csv"), index=False)
+    if h6_summary_rows:
+        pd.DataFrame(h6_summary_rows).to_csv(os.path.join(out_dir, "h6_garch_asymmetry_tests.csv"), index=False)
+        with open(os.path.join(out_dir, "h6_garch_asymmetry_tests.json"), "w", encoding="utf-8") as f:
+            json.dump(h6_summary_rows, f, indent=2)
+    if scale_check_rows:
+        pd.DataFrame(scale_check_rows).to_csv(os.path.join(out_dir, "volatility_target_scale_check.csv"), index=False)
+
     return {"metrics": m_df, "stats": s_df, "crisis": c_df}

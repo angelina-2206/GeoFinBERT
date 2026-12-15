@@ -1,0 +1,6 @@
+| y1             | y2          | test_variable   | standardized   |   n_paired_months |   beta_y1 |   beta_y2 |   diff_beta1_minus_beta2 |   wald_chi2 |   p_value | reject_equality_5pct   | hypothesis_test           |
+|:---------------|:------------|:----------------|:---------------|------------------:|----------:|----------:|-------------------------:|------------:|----------:|:-----------------------|:--------------------------|
+| oil_rv_monthly | oil_price   | gpr_global      | True           |               196 |   0.15094 |   0.19362 |                 -0.04268 |      0.179  |    0.6722 | False                  | H4_OilVol_vs_OilPrice_Std |
+| oil_rv_monthly | oil_ret_pct | gpr_global      | True           |               196 |   0.15094 |   0.13991 |                  0.01103 |      0.0072 |    0.9323 | False                  | H4_OilVol_vs_OilRet_Std   |
+| gold_ret_pct   | oil_ret_pct | gpr_global      | False          |               196 |   0.02294 |   0.04006 |                 -0.01712 |      0.3542 |    0.5517 | False                  | H5_GoldRet_vs_OilRet_Raw  |
+| gold_ret_pct   | oil_ret_pct | gpr_global      | True           |               196 |   0.19345 |   0.13991 |                  0.05355 |      0.2126 |    0.6447 | False                  | H5_GoldRet_vs_OilRet_Std  |

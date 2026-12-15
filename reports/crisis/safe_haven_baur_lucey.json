@@ -1,4 +1,13 @@
 {
+  "dependent_variable": "gold_ret_pct",
+  "dependent_units": "Monthly percentage log return: 100 * (ln P_gold,t - ln P_gold,t-1)",
+  "equation": "gold_ret_pct = const + b0*oil_ret_pct + b1*(oil_ret_pct*D_oil_crash) + b2*D_high_GPR + b3*D_high_VIX",
+  "cov_type": "Newey-West HAC (maxlags=3)",
+  "thresholds": {
+    "oil_crash_10pct_cutoff": -9.5434,
+    "high_gpr_90pct_cutoff": 142.323,
+    "high_vix_90pct_cutoff": 25.6726
+  },
   "n_obs": 196,
   "r_squared": 0.0167,
   "hedge_coef_oil_ret": 0.0151,

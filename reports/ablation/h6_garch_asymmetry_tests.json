@@ -1,0 +1,38 @@
+[
+  {
+    "asset": "gold",
+    "model": "GJR-GARCH(1,1)",
+    "gamma_1": -0.07536,
+    "gamma_se": 0.0331,
+    "gamma_tstat": -2.2765,
+    "gamma_pvalue": 0.0228,
+    "asymmetric_leverage_significant": true
+  },
+  {
+    "asset": "gold",
+    "model": "EGARCH(1,1)",
+    "gamma_1": 0.074411,
+    "gamma_se": 0.021263,
+    "gamma_tstat": 3.4995,
+    "gamma_pvalue": 0.0005,
+    "asymmetric_leverage_significant": true
+  },
+  {
+    "asset": "oil",
+    "model": "GJR-GARCH(1,1)",
+    "gamma_1": 0.55859,
+    "gamma_se": 0.39002,
+    "gamma_tstat": 1.4322,
+    "gamma_pvalue": 0.1521,
+    "asymmetric_leverage_significant": false
+  },
+  {
+    "asset": "oil",
+    "model": "EGARCH(1,1)",
+    "gamma_1": -0.191175,
+    "gamma_se": 0.136162,
+    "gamma_tstat": -1.404,
+    "gamma_pvalue": 0.1603,
+    "asymmetric_leverage_significant": false
+  }
+]

@@ -21,7 +21,11 @@ from geofinbert.econometrics.cointegration import (
     estimate_varx_svarx_system,
 )
 from geofinbert.econometrics.diagnostics import run_regression_diagnostics
-from geofinbert.econometrics.robustness import run_econometric_robustness_checks
+from geofinbert.econometrics.robustness import (
+    run_econometric_robustness_checks,
+    run_gold_gpr_structural_break_tests,
+    run_h4_h5_coefficient_equality_tests,
+)
 from geofinbert.utils.reporting import export_table
 
 
@@ -47,20 +51,31 @@ def main():
     with open("reports/econometric/panel_hausman_tests.json", "w", encoding="utf-8") as f:
         json.dump([p_gold["hausman"], p_oil["hausman"]], f, indent=2)
 
-    # 4. Cointegration + VARX / SVARX
+    # 4. Cointegration (Bivariate vs 3-Var reconciliation) + VARX (Levels & Differenced GPR Robustness)
     coint_res = test_engle_granger_and_johansen(g_df, ["gold_price", "oil_price", "gpr_global"])
-    varx_res = estimate_varx_svarx_system(
-        g_df,
-        endog_cols=[c for c in ("gpr_global", "oil_ret_pct", "gold_ret_pct", "us_sent_mean") if c in g_df.columns and g_df[c].notna().sum() >= 40],
-        exog_cols=[c for c in ("vix", "dxy_ret_pct", "epu_us") if c in g_df.columns],
-    )
-    if isinstance(varx_res.get("granger_causality"), pd.DataFrame):
-        export_table(varx_res["granger_causality"], "reports/econometric/varx_granger_causality")
-    with open("reports/econometric/cointegration_and_varx_summary.json", "w", encoding="utf-8") as f:
-        serializable_varx = {k: v for k, v in varx_res.items() if not isinstance(v, pd.DataFrame)}
-        json.dump({"cointegration": coint_res, "varx": serializable_varx}, f, indent=2)
+    endog_levels = [c for c in ("gpr_global", "oil_ret_pct", "gold_ret_pct", "us_sent_mean") if c in g_df.columns and g_df[c].notna().sum() >= 40]
+    exog_c = [c for c in ("vix", "dxy_ret_pct", "epu_us") if c in g_df.columns]
+    varx_res = estimate_varx_svarx_system(g_df, endog_cols=endog_levels, exog_cols=exog_c, spec_label="levels_gpr")
 
-    # 5. Residual Diagnostics & Robustness
+    # Robustness VARX with first-differenced d_gpr_global
+    g_diff = g_df.copy()
+    g_diff["d_gpr_global"] = g_diff["gpr_global"].diff()
+    endog_diff = ["d_gpr_global" if c == "gpr_global" else c for c in endog_levels]
+    varx_diff_res = estimate_varx_svarx_system(g_diff, endog_cols=endog_diff, exog_cols=exog_c, spec_label="diff_gpr_robustness")
+
+    gc_frames = [
+        f for f in (varx_res.get("granger_causality"), varx_diff_res.get("granger_causality"))
+        if isinstance(f, pd.DataFrame) and not f.empty
+    ]
+    if gc_frames:
+        export_table(pd.concat(gc_frames, ignore_index=True), "reports/econometric/varx_granger_causality")
+
+    with open("reports/econometric/cointegration_and_varx_summary.json", "w", encoding="utf-8") as f:
+        s_levels = {k: v for k, v in varx_res.items() if not isinstance(v, pd.DataFrame)}
+        s_diff = {k: v for k, v in varx_diff_res.items() if not isinstance(v, pd.DataFrame)}
+        json.dump({"cointegration": coint_res, "varx": s_levels, "varx_diff_robustness": s_diff}, f, indent=2)
+
+    # 5. Residual Diagnostics, Structural Break (Chow 2020/2022 + Sup-F), H4/H5 Equality & Robustness
     diag_oil = run_regression_diagnostics(g_df, "oil_ret_pct", ["gpr_global", "vix", "dxy_ret_pct", "epu_us"])
     diag_gold = run_regression_diagnostics(g_df, "gold_ret_pct", ["gpr_global", "vix", "dxy_ret_pct", "epu_us"])
     with open("reports/econometric/diagnostics_summary.json", "w", encoding="utf-8") as f:
@@ -69,7 +84,16 @@ def main():
     rob_oil = run_econometric_robustness_checks(g_df, y_col="oil_ret_pct")
     rob_gold = run_econometric_robustness_checks(g_df, y_col="gold_ret_pct")
     export_table(pd.concat([rob_oil, rob_gold], ignore_index=True), "reports/econometric/robustness_checks")
-    print("[Econometrics] Completed country regressions, panel FE/RE, VARX, diagnostics & robustness.")
+
+    sb_res = run_gold_gpr_structural_break_tests(g_df)
+    if isinstance(sb_res.get("chow_tests"), pd.DataFrame) and not sb_res["chow_tests"].empty:
+        export_table(sb_res["chow_tests"], "reports/econometric/structural_break_tests")
+    with open("reports/econometric/structural_break_supf.json", "w", encoding="utf-8") as f:
+        json.dump(sb_res.get("quandt_sup_f", {}), f, indent=2)
+
+    h45_df = run_h4_h5_coefficient_equality_tests(g_df)
+    export_table(h45_df, "reports/econometric/hypothesis_h4_h5_equality_tests")
+    print("[Econometrics] Completed country regressions (HAC), panel FE/RE, cointegration reconciliation, VARX levels/diff, Chow breaks & H4/H5 equality tests.")
 
 
 if __name__ == "__main__":

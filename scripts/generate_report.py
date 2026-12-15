@@ -14,6 +14,7 @@ from geofinbert.analysis.safe_haven import test_baur_lucey_safe_haven
 from geofinbert.analysis.mediation import (
     estimate_sentiment_determinants,
     run_sentiment_mediation_analysis,
+    build_mediation_scaling_check_table,
 )
 from geofinbert.utils.reporting import export_table
 
@@ -31,10 +32,13 @@ def main():
     ev_df = compute_event_study_windows(g_df)
     export_table(ev_df, "reports/crisis/geopolitical_event_study")
     sh_res = test_baur_lucey_safe_haven(g_df)
+    sh_table = sh_res.pop("table_rows", [])
     with open("reports/crisis/safe_haven_baur_lucey.json", "w", encoding="utf-8") as f:
         json.dump(sh_res, f, indent=2)
+    if sh_table:
+        export_table(pd.DataFrame(sh_table), "reports/crisis/safe_haven_regression_table")
 
-    # Sentiment Determinants & Mediation
+    # Sentiment Determinants, Mediation & Scaling Reconciliation
     det_df = estimate_sentiment_determinants(g_df)
     if not det_df.empty:
         export_table(det_df, "reports/sentiment/sentiment_determinants_regressions")
@@ -42,6 +46,9 @@ def main():
     med_gold = run_sentiment_mediation_analysis(g_df, treatment_col="gpr_global", mediator_col="us_sent_mean", outcome_col="gold_ret_pct")
     with open("reports/sentiment/mediation_analysis.json", "w", encoding="utf-8") as f:
         json.dump({"oil": med_oil, "gold": med_gold}, f, indent=2)
+    scale_df = build_mediation_scaling_check_table(g_df)
+    if not scale_df.empty:
+        export_table(scale_df, "reports/sentiment/mediation_scaling_check")
 
     # Assemble Master Final Paper Summary strictly from existing CSV/JSON files
     md = [

@@ -9,31 +9,58 @@
         "cointegrated_5pct": false
       }
     ],
-    "johansen_trace": [
+    "johansen_bivariate_gold_oil": [
       {
+        "variables": "gold_price, oil_price",
+        "rank_h0": "r <= 0",
+        "trace_stat": 31.6834,
+        "crit_5pct": 15.4943,
+        "reject_5pct": true
+      },
+      {
+        "variables": "gold_price, oil_price",
+        "rank_h0": "r <= 1",
+        "trace_stat": 1.5975,
+        "crit_5pct": 3.8415,
+        "reject_5pct": false
+      }
+    ],
+    "johansen_3var_with_gpr": [
+      {
+        "variables": "gold_price, oil_price, gpr_global",
         "rank_h0": "r <= 0",
         "trace_stat": 55.9322,
         "crit_5pct": 29.7961,
         "reject_5pct": true
       },
       {
+        "variables": "gold_price, oil_price, gpr_global",
         "rank_h0": "r <= 1",
         "trace_stat": 21.6579,
         "crit_5pct": 15.4943,
         "reject_5pct": true
       },
       {
+        "variables": "gold_price, oil_price, gpr_global",
         "rank_h0": "r <= 2",
         "trace_stat": 1.72,
         "crit_5pct": 3.8415,
         "reject_5pct": false
       }
-    ]
+    ],
+    "reconciliation_note": "Engle-Granger tests only the 2-variable pair (gold_price ~ oil_price), finding no cointegration (p=1.0000). Bivariate Johansen on [gold_price, oil_price] isolates pure commodity price equilibrium, whereas 3-variable Johansen on [gold_price, oil_price, gpr_global] includes gpr_global (which exhibits stationary/trend-borderline dynamics under PP p<0.001), mechanically increasing the cointegration rank by adding a stationary I(0) series to the vector."
   },
   "varx": {
+    "spec_label": "levels_gpr",
     "n_obs": 194,
     "selected_lag": 2,
     "aic": 14.171,
+    "irf_units": "Orthogonalized Cholesky 1-standard-deviation shocks (residual SD per equation shown in `irf_1sd_shock_sizes`). Responses of `oil_ret_pct` and `gold_ret_pct` are in percentage points (100 * dln P); `gpr_global` responses are in GPR index points; `us_sent_mean` responses are in [-1, +1] score units.",
+    "irf_1sd_shock_sizes": {
+      "gpr_global": 28.5199,
+      "oil_ret_pct": 9.0909,
+      "gold_ret_pct": 4.2732
+    },
     "orth_irf": {
       "gpr_global__to__gpr_global": [
         28.5199,
@@ -190,6 +217,177 @@
     ],
     "endog_cols": [
       "gpr_global",
+      "oil_ret_pct",
+      "gold_ret_pct"
+    ]
+  },
+  "varx_diff_robustness": {
+    "spec_label": "diff_gpr_robustness",
+    "n_obs": 194,
+    "selected_lag": 2,
+    "aic": 14.2277,
+    "irf_units": "Orthogonalized Cholesky 1-standard-deviation shocks (residual SD per equation shown in `irf_1sd_shock_sizes`). Responses of `oil_ret_pct` and `gold_ret_pct` are in percentage points (100 * dln P); `gpr_global` responses are in GPR index points; `us_sent_mean` responses are in [-1, +1] score units.",
+    "irf_1sd_shock_sizes": {
+      "d_gpr_global": 29.3678,
+      "oil_ret_pct": 9.0306,
+      "gold_ret_pct": 4.2976
+    },
+    "orth_irf": {
+      "d_gpr_global__to__d_gpr_global": [
+        29.36778,
+        -10.38033,
+        -2.71877,
+        3.37455,
+        -0.6018,
+        -0.60096,
+        0.33336,
+        0.0326,
+        -0.07754,
+        0.01886,
+        0.00799,
+        -0.008,
+        0.00143
+      ],
+      "oil_ret_pct__to__d_gpr_global": [
+        0.0,
+        1.54501,
+        0.34257,
+        -0.61632,
+        -0.20659,
+        0.11196,
+        0.07352,
+        0.00806,
+        -0.01502,
+        -0.01315,
+        -0.00045,
+        0.00473,
+        0.00178
+      ],
+      "gold_ret_pct__to__d_gpr_global": [
+        0.0,
+        -1.41951,
+        0.43843,
+        0.23989,
+        -0.16526,
+        -0.007,
+        0.02956,
+        -0.00954,
+        -0.00063,
+        0.00378,
+        -0.0014,
+        -0.00091,
+        0.00047
+      ],
+      "d_gpr_global__to__oil_ret_pct": [
+        2.01068,
+        0.20162,
+        0.63688,
+        -0.0633,
+        -0.38015,
+        -0.03017,
+        0.10228,
+        0.02932,
+        -0.01054,
+        -0.0115,
+        -0.00436,
+        0.00222,
+        0.00277
+      ],
+      "oil_ret_pct__to__oil_ret_pct": [
+        9.03056,
+        3.93599,
+        -1.18223,
+        -1.74267,
+        -0.35553,
+        0.39031,
+        0.27551,
+        -0.00353,
+        -0.08795,
+        -0.03659,
+        0.01213,
+        0.01664,
+        0.00323
+      ],
+      "gold_ret_pct__to__oil_ret_pct": [
+        0.0,
+        -0.0042,
+        0.35321,
+        0.06284,
+        -0.07448,
+        -0.04215,
+        0.00067,
+        0.01304,
+        0.00655,
+        -0.00162,
+        -0.0029,
+        -0.0006,
+        0.00065
+      ],
+      "d_gpr_global__to__gold_ret_pct": [
+        1.23849,
+        -0.49046,
+        0.08247,
+        0.04399,
+        -0.01918,
+        0.0044,
+        0.00218,
+        -0.0044,
+        8e-05,
+        0.00139,
+        -2e-05,
+        -0.00024,
+        -4e-05
+      ],
+      "oil_ret_pct__to__gold_ret_pct": [
+        0.03901,
+        -0.20778,
+        0.0647,
+        0.07404,
+        0.01534,
+        -0.01814,
+        -0.01264,
+        0.00067,
+        0.00414,
+        0.00151,
+        -0.00062,
+        -0.00074,
+        -0.00013
+      ],
+      "gold_ret_pct__to__gold_ret_pct": [
+        4.29763,
+        -0.54713,
+        0.03904,
+        -0.00695,
+        0.00085,
+        0.00346,
+        -7e-05,
+        -0.00097,
+        -0.00016,
+        0.00013,
+        9e-05,
+        3e-05,
+        -2e-05
+      ]
+    },
+    "fevd_last_horizon": [
+      [
+        0.9947,
+        0.003,
+        0.0023
+      ],
+      [
+        0.0436,
+        0.9551,
+        0.0013
+      ],
+      [
+        0.0865,
+        0.0027,
+        0.9108
+      ]
+    ],
+    "endog_cols": [
+      "d_gpr_global",
       "oil_ret_pct",
       "gold_ret_pct"
     ]

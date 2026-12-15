@@ -1,0 +1,13 @@
+commodity,target_col,model,y_true_mean,y_true_std,y_pred_mean,y_pred_min,y_pred_max,mean_ratio_true_over_pred
+gold,target_gold_rv_next,"GARCH(1,1)",5.3756,2.4468,4.5189,3.9481,6.7291,1.1896
+gold,target_gold_rv_next,ARIMA-GARCH,5.3756,2.4468,4.5138,3.9747,6.4652,1.1909
+gold,target_gold_rv_next,"EGARCH(1,1)",5.3756,2.4468,5.0956,3.2537,18.7091,1.0549
+gold,target_gold_rv_next,"GJR-GARCH(1,1)",5.3756,2.4468,4.4995,3.9306,6.2769,1.1947
+gold,target_gold_rv_next,HAR-RV,5.3756,2.4468,4.9068,3.2818,8.4788,1.0955
+gold,target_gold_rv_next,HAR-RV-X,5.3756,2.4468,4.8222,3.2752,7.43,1.1148
+oil,target_oil_rv_next,"GARCH(1,1)",10.2864,5.0218,8.1326,5.5527,30.36,1.2648
+oil,target_oil_rv_next,ARIMA-GARCH,10.2864,5.0218,7.6768,5.6803,24.1014,1.3399
+oil,target_oil_rv_next,"EGARCH(1,1)",10.2864,5.0218,8.4434,5.8251,27.0791,1.2183
+oil,target_oil_rv_next,"GJR-GARCH(1,1)",10.2864,5.0218,7.9157,5.9381,21.8867,1.2995
+oil,target_oil_rv_next,HAR-RV,10.2864,5.0218,10.0544,6.8684,19.1859,1.0231
+oil,target_oil_rv_next,HAR-RV-X,10.2864,5.0218,10.0742,7.0402,19.971,1.0211

@@ -66,6 +66,7 @@ def fit_hac_ols(
             "r_squared": round(float(res.rsquared), 4),
             "adj_r_squared": round(float(res.rsquared_adj), 4),
             "f_stat": round(float(res.fvalue), 4) if res.fvalue is not None else np.nan,
+            "cov_type": f"Newey-West HAC (maxlags={hac_lags})",
         })
     return pd.DataFrame(rows)
 

@@ -1,8 +1,8 @@
 """
 Sentiment Determinants & Two-Step Mediation Pipeline (Draft.pdf Sec 4.2 & Part 7.3).
-1. Estimates separate determinant regressions for US_SENT and UK_SENT.
-2. Tests mediation path: GPR_t -> S_t -> {R_Oil,t, R_Gold,t} via indirect effect (a * b),
-   Sobel z-statistic, and non-parametric bootstrap 95% CI.
+Upgrades all mediation regressions to Newey-West HAC SEs and provides an explicit
+scaling diagnostic reconciling mediation path `a` vs determinant regressions across
+raw GPR index levels (`gpr_global` vs `gpr_us`) and 1-SD standardized effects.
 """
 
 from typing import Any, Dict, List
@@ -14,9 +14,9 @@ import statsmodels.api as sm
 from geofinbert.econometrics.regression import fit_hac_ols
 
 
-def estimate_sentiment_determinants(global_df: pd.DataFrame, hac_lags: int = 2) -> pd.DataFrame:
+def estimate_sentiment_determinants(global_df: pd.DataFrame, hac_lags: int = 3) -> pd.DataFrame:
     """
-    Estimate separate determinant models for US_SENT and UK_SENT against GPR, GPRT, GPRA,
+    Estimate separate HAC determinant models for US_SENT and UK_SENT against GPR, GPRT, GPRA,
     VIX, DXY_RET, EPU, Gold/Oil returns, and news article volume (Part 7.3).
     """
     df = global_df.sort_values("date").copy()
@@ -43,13 +43,14 @@ def run_sentiment_mediation_analysis(
     outcome_col: str = "oil_ret_pct",
     control_cols: List[str] = None,
     n_boot: int = 500,
+    hac_lags: int = 3,
     seed: int = 42,
 ) -> Dict[str, Any]:
     """
-    Two-step mediation test (Draft.pdf Sec 4.2):
+    Two-step HAC mediation test (Draft.pdf Sec 4.2):
       Step 1 (a path): M_t = i1 + a * X_t + Gamma1 * Controls_t + e1
       Step 2 (b & c'): Y_t = i2 + c' * X_t + b * M_t + Gamma2 * Controls_t + e2
-    Reports direct effect c', indirect effect a*b, Sobel z/p, and bootstrap 95% CI.
+    Reports both raw slope and 1-SD standardized GPR effect (`a_per_1sd_gpr`) for clear scaling reconciliation.
     """
     ctrls = [c for c in (control_cols or ["vix", "dxy_ret_pct", "epu_us"]) if c in global_df.columns]
     cols = [treatment_col, mediator_col, outcome_col] + ctrls
@@ -60,13 +61,16 @@ def run_sentiment_mediation_analysis(
     if len(sub) < 20:
         return {"status": "Insufficient observations", "n_obs": int(len(sub))}
 
+    gpr_mean = float(sub[treatment_col].mean())
+    gpr_std = float(sub[treatment_col].std(ddof=1))
+
     X_m = sm.add_constant(sub[[treatment_col] + ctrls].astype(float), has_constant="add")
-    fit_m = sm.OLS(sub[mediator_col].astype(float), X_m).fit()
+    fit_m = sm.OLS(sub[mediator_col].astype(float), X_m).fit(cov_type="HAC", cov_kwds={"maxlags": hac_lags})
     a = float(fit_m.params[treatment_col])
     se_a = float(fit_m.bse[treatment_col])
 
     X_y = sm.add_constant(sub[[treatment_col, mediator_col] + ctrls].astype(float), has_constant="add")
-    fit_y = sm.OLS(sub[outcome_col].astype(float), X_y).fit()
+    fit_y = sm.OLS(sub[outcome_col].astype(float), X_y).fit(cov_type="HAC", cov_kwds={"maxlags": hac_lags})
     b = float(fit_y.params[mediator_col])
     se_b = float(fit_y.bse[mediator_col])
     c_prime = float(fit_y.params[treatment_col])
@@ -89,15 +93,57 @@ def run_sentiment_mediation_analysis(
     ci_lo, ci_hi = np.percentile(boot_ind, [2.5, 97.5])
     return {
         "treatment": treatment_col,
+        "treatment_mean": round(gpr_mean, 4),
+        "treatment_std": round(gpr_std, 4),
         "mediator": mediator_col,
         "outcome": outcome_col,
+        "controls": ctrls,
+        "cov_type": f"Newey-West HAC (maxlags={hac_lags})",
         "n_obs": int(n),
-        "path_a_gpr_to_sent": round(a, 6),
+        "path_a_raw": round(a, 6),
+        "path_a_per_1sd_gpr": round(a * gpr_std, 6),
+        "path_a_hac_pvalue": round(float(fit_m.pvalues[treatment_col]), 4),
         "path_b_sent_to_outcome": round(b, 6),
+        "path_b_hac_pvalue": round(float(fit_y.pvalues[mediator_col]), 4),
         "direct_effect_c_prime": round(c_prime, 6),
-        "indirect_effect_ab": round(indirect, 6),
+        "indirect_effect_ab_raw": round(indirect, 6),
+        "indirect_effect_per_1sd_gpr": round(indirect * gpr_std, 6),
         "sobel_z": round(float(sobel_z), 4),
         "sobel_p_value": round(sobel_p, 4),
         "bootstrap_ci_95": [round(float(ci_lo), 6), round(float(ci_hi), 6)],
         "mediation_significant": bool((ci_lo > 0) or (ci_hi < 0)),
     }
+
+
+def build_mediation_scaling_check_table(global_df: pd.DataFrame, hac_lags: int = 3) -> pd.DataFrame:
+    """
+    Reconcile path-a differences across GPR specifications (gpr_global vs gpr_us)
+    and control sets (Mediation baseline controls vs Sentiment Determinants extended controls).
+    """
+    rows = []
+    med_ctrls = ["vix", "dxy_ret_pct", "epu_us"]
+    det_ctrls = ["vix", "dxy_ret_pct", "epu_us", "gold_ret_pct", "oil_ret_pct", "us_article_count"]
+    for outcome in ("oil_ret_pct", "gold_ret_pct"):
+        for gpr_col in ("gpr_global", "gpr_us"):
+            if gpr_col not in global_df.columns:
+                continue
+            for label, ctrls in [("Mediation_Base_Controls", med_ctrls), ("Determinants_Extended_Controls", det_ctrls)]:
+                res = run_sentiment_mediation_analysis(
+                    global_df, treatment_col=gpr_col, mediator_col="us_sent_mean",
+                    outcome_col=outcome, control_cols=ctrls, n_boot=200, hac_lags=hac_lags,
+                )
+                if "path_a_raw" in res:
+                    rows.append({
+                        "outcome": outcome,
+                        "gpr_variable": gpr_col,
+                        "control_spec": label,
+                        "n_obs": res["n_obs"],
+                        "gpr_mean": res["treatment_mean"],
+                        "gpr_std": res["treatment_std"],
+                        "path_a_raw": res["path_a_raw"],
+                        "path_a_per_1sd_gpr": res["path_a_per_1sd_gpr"],
+                        "path_a_hac_pvalue": res["path_a_hac_pvalue"],
+                        "path_b_sent_to_outcome": res["path_b_sent_to_outcome"],
+                        "indirect_ab_raw": res["indirect_effect_ab_raw"],
+                    })
+    return pd.DataFrame(rows)

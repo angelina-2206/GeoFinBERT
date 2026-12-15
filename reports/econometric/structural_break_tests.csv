@@ -1,0 +1,3 @@
+test_type,break_date,n_pre,n_post,chow_f_stat,chow_p_value,gpr_coef_pre,gpr_coef_post,hac_slope_shift_coef,hac_slope_shift_t,hac_slope_shift_p,break_significant_5pct
+Chow_Break_Test,2020-01-01,119,80,1.6541,0.1477,0.068004,0.012471,-0.044839,-1.8766,0.0606,False
+Chow_Break_Test,2022-02-01,144,55,1.2142,0.304,0.064002,0.011469,-0.05263,-2.1823,0.0291,True
