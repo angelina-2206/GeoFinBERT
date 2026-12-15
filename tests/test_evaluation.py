@@ -11,6 +11,7 @@ from geofinbert.forecasting.evaluation import (
     clark_west_test,
 )
 from geofinbert.econometrics.regression import fit_hac_ols
+from geofinbert.analysis.mediation import run_sentiment_mediation_analysis, build_mediation_scaling_check_table
 
 
 def test_metrics_and_coefficient_table_generation():
@@ -33,3 +34,32 @@ def test_metrics_and_coefficient_table_generation():
     df = pd.DataFrame({"y": y, "x1": p1, "x2": rng.normal(size=50)})
     tab = fit_hac_ols(df, "y", ["x1", "x2"], "test_spec", country="Brazil")
     assert set(["coef", "std_err", "t_stat", "p_value", "ci_95_low", "ci_95_high", "significance", "n_obs", "r_squared"]).issubset(tab.columns)
+
+
+def test_mediation_excludes_duplicate_and_outcome_controls():
+    rng = np.random.default_rng(7)
+    n = 60
+    df = pd.DataFrame({
+        "date": pd.date_range("2015-01-01", periods=n, freq="MS"),
+        "gpr_global": 100.0 + rng.normal(0, 15, n),
+        "gpr_us": 2.0 + rng.normal(0, 0.5, n),
+        "us_sent_mean": rng.normal(0, 0.1, n),
+        "oil_ret_pct": rng.normal(0, 5.0, n),
+        "gold_ret_pct": rng.normal(0, 3.0, n),
+        "vix": 20.0 + rng.normal(0, 4, n),
+        "dxy_ret_pct": rng.normal(0, 1.5, n),
+        "epu_us": 120.0 + rng.normal(0, 20, n),
+        "us_article_count": rng.integers(5, 40, n),
+    })
+    res = run_sentiment_mediation_analysis(
+        df,
+        treatment_col="gpr_global",
+        mediator_col="us_sent_mean",
+        outcome_col="oil_ret_pct",
+        control_cols=["vix", "oil_ret_pct", "vix", "gpr_global"],
+        n_boot=50,
+    )
+    assert res["controls"] == ["vix"]
+    assert res["n_obs"] == n
+    scale = build_mediation_scaling_check_table(df)
+    assert len(scale) == 10

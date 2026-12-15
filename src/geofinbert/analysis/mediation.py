@@ -52,8 +52,14 @@ def run_sentiment_mediation_analysis(
       Step 2 (b & c'): Y_t = i2 + c' * X_t + b * M_t + Gamma2 * Controls_t + e2
     Reports both raw slope and 1-SD standardized GPR effect (`a_per_1sd_gpr`) for clear scaling reconciliation.
     """
-    ctrls = [c for c in (control_cols or ["vix", "dxy_ret_pct", "epu_us"]) if c in global_df.columns]
-    cols = [treatment_col, mediator_col, outcome_col] + ctrls
+    ctrls = list(
+        dict.fromkeys(
+            c
+            for c in (control_cols or ["vix", "dxy_ret_pct", "epu_us"])
+            if c in global_df.columns and c not in {treatment_col, mediator_col, outcome_col}
+        )
+    )
+    cols = list(dict.fromkeys([treatment_col, mediator_col, outcome_col] + ctrls))
     if any(c not in global_df.columns for c in (treatment_col, mediator_col, outcome_col)):
         return {"status": "Missing columns for mediation"}
 
@@ -61,16 +67,21 @@ def run_sentiment_mediation_analysis(
     if len(sub) < 20:
         return {"status": "Insufficient observations", "n_obs": int(len(sub))}
 
+    # Drop zero-variance controls cleanly so OLS + HAC stays full-rank
+    ctrls = [c for c in ctrls if float(sub[c].std(ddof=1)) > 1e-12]
+
     gpr_mean = float(sub[treatment_col].mean())
     gpr_std = float(sub[treatment_col].std(ddof=1))
 
+    y_m = sub[mediator_col].astype(float).squeeze()
     X_m = sm.add_constant(sub[[treatment_col] + ctrls].astype(float), has_constant="add")
-    fit_m = sm.OLS(sub[mediator_col].astype(float), X_m).fit(cov_type="HAC", cov_kwds={"maxlags": hac_lags})
+    fit_m = sm.OLS(y_m, X_m).fit(cov_type="HAC", cov_kwds={"maxlags": hac_lags})
     a = float(fit_m.params[treatment_col])
     se_a = float(fit_m.bse[treatment_col])
 
+    y_out = sub[outcome_col].astype(float).squeeze()
     X_y = sm.add_constant(sub[[treatment_col, mediator_col] + ctrls].astype(float), has_constant="add")
-    fit_y = sm.OLS(sub[outcome_col].astype(float), X_y).fit(cov_type="HAC", cov_kwds={"maxlags": hac_lags})
+    fit_y = sm.OLS(y_out, X_y).fit(cov_type="HAC", cov_kwds={"maxlags": hac_lags})
     b = float(fit_y.params[mediator_col])
     se_b = float(fit_y.bse[mediator_col])
     c_prime = float(fit_y.params[treatment_col])
@@ -118,16 +129,17 @@ def run_sentiment_mediation_analysis(
 def build_mediation_scaling_check_table(global_df: pd.DataFrame, hac_lags: int = 3) -> pd.DataFrame:
     """
     Reconcile path-a differences across GPR specifications (gpr_global vs gpr_us)
-    and control sets (Mediation baseline controls vs Sentiment Determinants extended controls).
+    and control sets (Mediation baseline controls, cross-asset controls, and exact Table 12 determinant model).
     """
     rows = []
     med_ctrls = ["vix", "dxy_ret_pct", "epu_us"]
     det_ctrls = ["vix", "dxy_ret_pct", "epu_us", "gold_ret_pct", "oil_ret_pct", "us_article_count"]
     for outcome in ("oil_ret_pct", "gold_ret_pct"):
+        ext_med_ctrls = [c for c in det_ctrls if c != outcome]
         for gpr_col in ("gpr_global", "gpr_us"):
             if gpr_col not in global_df.columns:
                 continue
-            for label, ctrls in [("Mediation_Base_Controls", med_ctrls), ("Determinants_Extended_Controls", det_ctrls)]:
+            for label, ctrls in [("Mediation_Base_Controls", med_ctrls), ("Mediation_Extended_Controls", ext_med_ctrls)]:
                 res = run_sentiment_mediation_analysis(
                     global_df, treatment_col=gpr_col, mediator_col="us_sent_mean",
                     outcome_col=outcome, control_cols=ctrls, n_boot=200, hac_lags=hac_lags,
@@ -146,4 +158,33 @@ def build_mediation_scaling_check_table(global_df: pd.DataFrame, hac_lags: int =
                         "path_b_sent_to_outcome": res["path_b_sent_to_outcome"],
                         "indirect_ab_raw": res["indirect_effect_ab_raw"],
                     })
+
+    # Exact Table 12 Sentiment Determinant specification (both gold & oil returns + article volume in RHS)
+    for gpr_col in ("gpr_global", "gpr_us"):
+        if gpr_col not in global_df.columns or "us_sent_mean" not in global_df.columns:
+            continue
+        preds = [gpr_col] + [c for c in det_ctrls if c in global_df.columns]
+        t_det = fit_hac_ols(global_df, "us_sent_mean", preds, spec_name=f"DetExact_{gpr_col}", country="US_UK", hac_lags=hac_lags, min_obs=15)
+        if not t_det.empty:
+            row_gpr = t_det[t_det["variable"] == gpr_col]
+            if not row_gpr.empty:
+                r = row_gpr.iloc[0]
+                sub_cols = list(dict.fromkeys(["us_sent_mean"] + preds))
+                sub_clean = global_df[sub_cols].replace([np.inf, -np.inf], np.nan).dropna()
+                g_mean = float(sub_clean[gpr_col].mean()) if len(sub_clean) else np.nan
+                g_std = float(sub_clean[gpr_col].std(ddof=1)) if len(sub_clean) > 1 else np.nan
+                a_raw = float(r["coef"])
+                rows.append({
+                    "outcome": "us_sent_mean_determinants_only",
+                    "gpr_variable": gpr_col,
+                    "control_spec": "Determinants_Table12_Exact",
+                    "n_obs": int(r["n_obs"]),
+                    "gpr_mean": round(g_mean, 4) if pd.notna(g_mean) else np.nan,
+                    "gpr_std": round(g_std, 4) if pd.notna(g_std) else np.nan,
+                    "path_a_raw": round(a_raw, 6),
+                    "path_a_per_1sd_gpr": round(a_raw * g_std, 6) if pd.notna(g_std) else np.nan,
+                    "path_a_hac_pvalue": round(float(r["p_value"]), 4),
+                    "path_b_sent_to_outcome": np.nan,
+                    "indirect_ab_raw": np.nan,
+                })
     return pd.DataFrame(rows)
