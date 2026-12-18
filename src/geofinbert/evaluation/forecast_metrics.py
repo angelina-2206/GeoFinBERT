@@ -84,30 +84,41 @@ def diebold_mariano_test(
     h: int = 1,
 ) -> Dict[str, Any]:
     """
-    Two-sided Diebold-Mariano test with Harvey-Leybourne-Newbold (1997) correction.
+    Two-sided Diebold-Mariano test with Newey-West HAC variance (maxlags=max(h-1, 1))
+    and Harvey-Leybourne-Newbold (1997) small-sample correction.
     Negative DM stat indicates `y_pred_1` achieves lower loss than `y_pred_2`.
     """
+    import statsmodels.api as sm
+
     d = _loss_differential(y_true, y_pred_1, y_pred_2, loss_type=loss_type)
     T = len(d)
     if T < 5:
         return {"dm_stat": None, "p_value": None, "mean_loss_diff": float(np.mean(d))}
 
     mean_d = float(np.mean(d))
-    # Newey-West / HAC long-run variance with lag h-1
-    gamma0 = np.var(d, ddof=1)
-    var_sum = gamma0
-    for k in range(1, max(1, h)):
-        cov_k = np.cov(d[k:], d[:-k], ddof=1)[0, 1]
-        var_sum += 2.0 * (1.0 - k / h) * cov_k
-
-    se = np.sqrt(max(var_sum / T, 1e-16))
-    dm = mean_d / se
+    hac_lags = max(int(h) - 1, 1)
     hln_factor = np.sqrt((T + 1.0 - 2.0 * h + h * (h - 1.0) / T) / T)
-    dm_hln = float(dm * hln_factor)
+
+    # Plain variance baseline (lag=0) kept solely for transparency comparison
+    se_plain = np.sqrt(max(float(np.var(d, ddof=1)) / T, 1e-16))
+    dm_plain = float((mean_d / se_plain) * hln_factor)
+    p_plain = float(2.0 * stats.t.sf(np.abs(dm_plain), df=max(T - 1, 1)))
+
+    # Conservative Newey-West HAC variance with maxlags=max(h-1, 1)
+    try:
+        res_hac = sm.OLS(d, np.ones(T)).fit(cov_type="HAC", cov_kwds={"maxlags": hac_lags})
+        se_hac = max(float(res_hac.bse[0]), 1e-16)
+    except Exception:
+        se_hac = se_plain
+
+    dm_hln = float((mean_d / se_hac) * hln_factor)
     p_val = float(2.0 * stats.t.sf(np.abs(dm_hln), df=max(T - 1, 1)))
     return {
         "dm_stat": round(dm_hln, 4),
         "p_value": round(p_val, 4),
+        "dm_stat_plain": round(dm_plain, 4),
+        "p_value_plain": round(p_plain, 4),
+        "var_type": f"Newey-West HAC (maxlags={hac_lags})",
         "mean_loss_diff": round(mean_d, 6),
         "significant_5pct": bool(p_val < 0.05),
     }
@@ -117,12 +128,15 @@ def clark_west_test(
     y_true: np.ndarray,
     y_pred_restricted: np.ndarray,
     y_pred_unrestricted: np.ndarray,
+    h: int = 1,
 ) -> Dict[str, Any]:
     """
-    Clark & West (2007) MSPE-adjusted test for nested models.
+    Clark & West (2007) MSPE-adjusted test for nested models using Newey-West HAC SEs.
     H0: Equal predictive ability (restricted model == unrestricted nested model).
     H1: Larger unrestricted model has strictly lower population MSPE (one-sided positive CW stat).
     """
+    import statsmodels.api as sm
+
     yt = np.asarray(y_true, dtype=float)
     y1 = np.asarray(y_pred_restricted, dtype=float)
     y2 = np.asarray(y_pred_unrestricted, dtype=float)
@@ -132,12 +146,18 @@ def clark_west_test(
 
     f_t = (yt - y1) ** 2 - ((yt - y2) ** 2 - (y1 - y2) ** 2)
     mean_f = float(np.mean(f_t))
-    se_f = float(np.std(f_t, ddof=1) / np.sqrt(T))
-    cw_stat = mean_f / max(se_f, 1e-16)
+    hac_lags = max(int(h) - 1, 1)
+    try:
+        res_hac = sm.OLS(f_t, np.ones(T)).fit(cov_type="HAC", cov_kwds={"maxlags": hac_lags})
+        se_f = max(float(res_hac.bse[0]), 1e-16)
+    except Exception:
+        se_f = max(float(np.std(f_t, ddof=1) / np.sqrt(T)), 1e-16)
+    cw_stat = mean_f / se_f
     p_val = float(stats.norm.sf(cw_stat))
     return {
         "cw_stat": round(float(cw_stat), 4),
         "p_value_one_sided": round(p_val, 4),
+        "var_type": f"Newey-West HAC (maxlags={hac_lags})",
         "significant_5pct": bool(p_val < 0.05),
     }
 

@@ -6,7 +6,8 @@
     "gamma_se": 0.0331,
     "gamma_tstat": -2.2765,
     "gamma_pvalue": 0.0228,
-    "asymmetric_leverage_significant": true
+    "asymmetric_leverage_significant": true,
+    "cov_type": "Bollerslev-Wooldridge Robust QMLE"
   },
   {
     "asset": "gold",
@@ -15,7 +16,8 @@
     "gamma_se": 0.021263,
     "gamma_tstat": 3.4995,
     "gamma_pvalue": 0.0005,
-    "asymmetric_leverage_significant": true
+    "asymmetric_leverage_significant": true,
+    "cov_type": "Bollerslev-Wooldridge Robust QMLE"
   },
   {
     "asset": "oil",
@@ -24,7 +26,8 @@
     "gamma_se": 0.39002,
     "gamma_tstat": 1.4322,
     "gamma_pvalue": 0.1521,
-    "asymmetric_leverage_significant": false
+    "asymmetric_leverage_significant": false,
+    "cov_type": "Bollerslev-Wooldridge Robust QMLE"
   },
   {
     "asset": "oil",
@@ -33,6 +36,7 @@
     "gamma_se": 0.136162,
     "gamma_tstat": -1.404,
     "gamma_pvalue": 0.1603,
-    "asymmetric_leverage_significant": false
+    "asymmetric_leverage_significant": false,
+    "cov_type": "Bollerslev-Wooldridge Robust QMLE"
   }
 ]

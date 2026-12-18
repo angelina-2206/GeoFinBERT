@@ -1,21 +1,21 @@
-asset,model,parameter,coef,std_err,t_stat,p_value,n_obs,log_likelihood,aic
-gold,Constant-EGARCH,mu,1.580843,0.343493,4.6023,0.0,197,-575.748,1161.495
-gold,Constant-EGARCH,omega,0.01719,0.017305,0.9934,0.3205,197,-575.748,1161.495
-gold,Constant-EGARCH,alpha[1],0.011683,0.026197,0.446,0.6556,197,-575.748,1161.495
-gold,Constant-EGARCH,gamma[1],0.074411,0.021263,3.4995,0.0005,197,-575.748,1161.495
-gold,Constant-EGARCH,beta[1],1.0,0.00533,187.621,0.0,197,-575.748,1161.495
-gold,"GJR-GARCH(1,1)",mu,0.825438,0.310529,2.6582,0.0079,197,-574.891,1159.781
-gold,"GJR-GARCH(1,1)",omega,0.087257,0.386076,0.226,0.8212,197,-574.891,1159.781
-gold,"GJR-GARCH(1,1)",alpha[1],0.075357,0.037863,1.9903,0.0466,197,-574.891,1159.781
-gold,"GJR-GARCH(1,1)",gamma[1],-0.075357,0.033102,-2.2765,0.0228,197,-574.891,1159.781
-gold,"GJR-GARCH(1,1)",beta[1],0.962321,0.029592,32.5192,0.0,197,-574.891,1159.781
-oil,Constant-EGARCH,mu,0.000911,0.506754,0.0018,0.9986,196,-694.787,1399.574
-oil,Constant-EGARCH,omega,1.255487,0.48815,2.5719,0.0101,196,-694.787,1399.574
-oil,Constant-EGARCH,alpha[1],0.72411,0.2708,2.674,0.0075,196,-694.787,1399.574
-oil,Constant-EGARCH,gamma[1],-0.191175,0.136162,-1.404,0.1603,196,-694.787,1399.574
-oil,Constant-EGARCH,beta[1],0.715428,0.104507,6.8457,0.0,196,-694.787,1399.574
-oil,"GJR-GARCH(1,1)",mu,0.097128,0.639013,0.152,0.8792,196,-694.06,1398.119
-oil,"GJR-GARCH(1,1)",omega,30.33184,9.27846,3.2691,0.0011,196,-694.06,1398.119
-oil,"GJR-GARCH(1,1)",alpha[1],0.266293,0.378293,0.7039,0.4815,196,-694.06,1398.119
-oil,"GJR-GARCH(1,1)",gamma[1],0.558594,0.390022,1.4322,0.1521,196,-694.06,1398.119
-oil,"GJR-GARCH(1,1)",beta[1],0.185375,0.134894,1.3742,0.1694,196,-694.06,1398.119
+asset,model,parameter,coef,std_err,t_stat,p_value,n_obs,log_likelihood,aic,cov_type
+gold,Constant-EGARCH,mu,1.580843,0.343493,4.6023,0.0,197,-575.748,1161.495,Bollerslev-Wooldridge Robust QMLE
+gold,Constant-EGARCH,omega,0.01719,0.017305,0.9934,0.3205,197,-575.748,1161.495,Bollerslev-Wooldridge Robust QMLE
+gold,Constant-EGARCH,alpha[1],0.011683,0.026197,0.446,0.6556,197,-575.748,1161.495,Bollerslev-Wooldridge Robust QMLE
+gold,Constant-EGARCH,gamma[1],0.074411,0.021263,3.4995,0.0005,197,-575.748,1161.495,Bollerslev-Wooldridge Robust QMLE
+gold,Constant-EGARCH,beta[1],1.0,0.00533,187.621,0.0,197,-575.748,1161.495,Bollerslev-Wooldridge Robust QMLE
+gold,"GJR-GARCH(1,1)",mu,0.825438,0.310529,2.6582,0.0079,197,-574.891,1159.781,Bollerslev-Wooldridge Robust QMLE
+gold,"GJR-GARCH(1,1)",omega,0.087257,0.386076,0.226,0.8212,197,-574.891,1159.781,Bollerslev-Wooldridge Robust QMLE
+gold,"GJR-GARCH(1,1)",alpha[1],0.075357,0.037863,1.9903,0.0466,197,-574.891,1159.781,Bollerslev-Wooldridge Robust QMLE
+gold,"GJR-GARCH(1,1)",gamma[1],-0.075357,0.033102,-2.2765,0.0228,197,-574.891,1159.781,Bollerslev-Wooldridge Robust QMLE
+gold,"GJR-GARCH(1,1)",beta[1],0.962321,0.029592,32.5192,0.0,197,-574.891,1159.781,Bollerslev-Wooldridge Robust QMLE
+oil,Constant-EGARCH,mu,0.000911,0.506754,0.0018,0.9986,196,-694.787,1399.574,Bollerslev-Wooldridge Robust QMLE
+oil,Constant-EGARCH,omega,1.255487,0.48815,2.5719,0.0101,196,-694.787,1399.574,Bollerslev-Wooldridge Robust QMLE
+oil,Constant-EGARCH,alpha[1],0.72411,0.2708,2.674,0.0075,196,-694.787,1399.574,Bollerslev-Wooldridge Robust QMLE
+oil,Constant-EGARCH,gamma[1],-0.191175,0.136162,-1.404,0.1603,196,-694.787,1399.574,Bollerslev-Wooldridge Robust QMLE
+oil,Constant-EGARCH,beta[1],0.715428,0.104507,6.8457,0.0,196,-694.787,1399.574,Bollerslev-Wooldridge Robust QMLE
+oil,"GJR-GARCH(1,1)",mu,0.097128,0.639013,0.152,0.8792,196,-694.06,1398.119,Bollerslev-Wooldridge Robust QMLE
+oil,"GJR-GARCH(1,1)",omega,30.33184,9.27846,3.2691,0.0011,196,-694.06,1398.119,Bollerslev-Wooldridge Robust QMLE
+oil,"GJR-GARCH(1,1)",alpha[1],0.266293,0.378293,0.7039,0.4815,196,-694.06,1398.119,Bollerslev-Wooldridge Robust QMLE
+oil,"GJR-GARCH(1,1)",gamma[1],0.558594,0.390022,1.4322,0.1521,196,-694.06,1398.119,Bollerslev-Wooldridge Robust QMLE
+oil,"GJR-GARCH(1,1)",beta[1],0.185375,0.134894,1.3742,0.1694,196,-694.06,1398.119,Bollerslev-Wooldridge Robust QMLE

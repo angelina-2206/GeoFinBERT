@@ -230,6 +230,7 @@ def run_complete_global_ablation_and_benchmarks(
                             "gamma_tstat": p["t_stat"],
                             "gamma_pvalue": p["p_value"],
                             "asymmetric_leverage_significant": bool(p["p_value"] < 0.05),
+                            "cov_type": p.get("cov_type", "Bollerslev-Wooldridge Robust QMLE"),
                         })
 
                 # Volatility target vs GARCH/HAR scale check
@@ -283,6 +284,8 @@ def run_complete_global_ablation_and_benchmarks(
                         "commodity": commodity, "task": task, "model": mname, "baseline": base_name,
                         "loss_fn": use_loss,
                         "dm_stat": dm.get("dm_stat"), "dm_pvalue": dm.get("p_value"),
+                        "dm_stat_plain": dm.get("dm_stat_plain"), "dm_pvalue_plain": dm.get("p_value_plain"),
+                        "dm_var_type": dm.get("var_type"),
                         "cw_stat": cw.get("cw_stat"), "cw_pvalue": cw.get("p_value_one_sided"),
                     })
 

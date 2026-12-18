@@ -25,6 +25,7 @@ from geofinbert.econometrics.robustness import (
     run_econometric_robustness_checks,
     run_gold_gpr_structural_break_tests,
     run_h4_h5_coefficient_equality_tests,
+    run_hac_lag_sensitivity_checks,
 )
 from geofinbert.utils.reporting import export_table
 
@@ -75,11 +76,20 @@ def main():
         s_diff = {k: v for k, v in varx_diff_res.items() if not isinstance(v, pd.DataFrame)}
         json.dump({"cointegration": coint_res, "varx": s_levels, "varx_diff_robustness": s_diff}, f, indent=2)
 
-    # 5. Residual Diagnostics, Structural Break (Chow 2020/2022 + Sup-F), H4/H5 Equality & Robustness
-    diag_oil = run_regression_diagnostics(g_df, "oil_ret_pct", ["gpr_global", "vix", "dxy_ret_pct", "epu_us"])
-    diag_gold = run_regression_diagnostics(g_df, "gold_ret_pct", ["gpr_global", "vix", "dxy_ret_pct", "epu_us"])
+    # 5. Residual Diagnostics (nlags=3 matching HAC), Lag Sensitivity (0,1,3,4,6), Structural Break & H4/H5 Equality
+    diag_preds = ["gpr_global", "vix", "dxy_ret_pct", "epu_us"]
+    diag_out = {
+        "nlags": 3,
+        "oil_ret_pct": run_regression_diagnostics(g_df, "oil_ret_pct", diag_preds, nlags=3),
+        "gold_ret_pct": run_regression_diagnostics(g_df, "gold_ret_pct", diag_preds, nlags=3),
+        "oil_rv_monthly": run_regression_diagnostics(g_df, "oil_rv_monthly", diag_preds, nlags=3),
+        "gold_rv_monthly": run_regression_diagnostics(g_df, "gold_rv_monthly", diag_preds, nlags=3),
+    }
     with open("reports/econometric/diagnostics_summary.json", "w", encoding="utf-8") as f:
-        json.dump({"oil": diag_oil, "gold": diag_gold}, f, indent=2)
+        json.dump(diag_out, f, indent=2)
+
+    hac_sens = run_hac_lag_sensitivity_checks(g_df)
+    export_table(hac_sens, "reports/econometric/hac_lag_sensitivity")
 
     rob_oil = run_econometric_robustness_checks(g_df, y_col="oil_ret_pct")
     rob_gold = run_econometric_robustness_checks(g_df, y_col="gold_ret_pct")
@@ -91,9 +101,9 @@ def main():
     with open("reports/econometric/structural_break_supf.json", "w", encoding="utf-8") as f:
         json.dump(sb_res.get("quandt_sup_f", {}), f, indent=2)
 
-    h45_df = run_h4_h5_coefficient_equality_tests(g_df)
+    h45_df = run_h4_h5_coefficient_equality_tests(g_df, hac_lags=3)
     export_table(h45_df, "reports/econometric/hypothesis_h4_h5_equality_tests")
-    print("[Econometrics] Completed country regressions (HAC), panel FE/RE, cointegration reconciliation, VARX levels/diff, Chow breaks & H4/H5 equality tests.")
+    print("[Econometrics] Completed country regressions (HAC), panel FE/RE, cointegration reconciliation, VARX levels/diff, diagnostics/lag-sensitivity, Chow breaks & H4/H5 SUR-HAC tests.")
 
 
 if __name__ == "__main__":

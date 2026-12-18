@@ -39,7 +39,7 @@ def forecast_gjr_garch(
                 continue
             try:
                 am = arch_model(sub, vol="Garch", p=1, o=1, q=1, mean="Constant", dist="normal")
-                res = am.fit(disp="off", show_warning=False)
+                res = am.fit(disp="off", cov_type="robust", show_warning=False)
                 fc_var = float(res.forecast(horizon=1, reindex=False).variance.values[-1, 0])
                 fc_vol = np.sqrt(max(fc_var, 1e-10)) / scale
                 last_param_table = _extract_arch_param_table(res, "GJR-GARCH(1,1)", asset_name)
@@ -52,6 +52,7 @@ def forecast_gjr_garch(
                         "gamma_tstat": round(float(res.tvalues["gamma[1]"]), 4),
                         "gamma_pvalue": round(float(res.pvalues["gamma[1]"]), 4),
                         "asymmetric_leverage_significant": bool(res.pvalues["gamma[1]"] < 0.05),
+                        "cov_type": "Bollerslev-Wooldridge Robust QMLE",
                     }
             except Exception:
                 fc_vol = float(np.std(sub[-6:]) / scale)

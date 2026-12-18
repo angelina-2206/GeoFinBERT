@@ -24,6 +24,7 @@ def _extract_arch_param_table(res, model_name: str, asset: str) -> List[Dict[str
             "n_obs": int(res.nobs),
             "log_likelihood": round(float(res.loglikelihood), 3),
             "aic": round(float(res.aic), 3),
+            "cov_type": "Bollerslev-Wooldridge Robust QMLE",
         })
     return rows
 
@@ -70,7 +71,7 @@ def forecast_garch_family(
                     am = arch_model(sub, vol="EGARCH", p=1, o=1, q=1, mean=mean_type, lags=lags if mean_type == "AR" else 0, dist="normal")
                 else:
                     am = arch_model(sub, vol="Garch", p=1, o=0, q=1, mean=mean_type, lags=lags if mean_type == "AR" else 0, dist="normal")
-                res = am.fit(disp="off", show_warning=False)
+                res = am.fit(disp="off", cov_type="robust", show_warning=False)
                 fc_var = float(res.forecast(horizon=1, reindex=False).variance.values[-1, 0])
                 fc_vol = np.sqrt(max(fc_var, 1e-10)) / scale
 

@@ -1,5 +1,5 @@
-asset,model,gamma_1,gamma_se,gamma_tstat,gamma_pvalue,asymmetric_leverage_significant
-gold,"GJR-GARCH(1,1)",-0.07536,0.0331,-2.2765,0.0228,True
-gold,"EGARCH(1,1)",0.074411,0.021263,3.4995,0.0005,True
-oil,"GJR-GARCH(1,1)",0.55859,0.39002,1.4322,0.1521,False
-oil,"EGARCH(1,1)",-0.191175,0.136162,-1.404,0.1603,False
+asset,model,gamma_1,gamma_se,gamma_tstat,gamma_pvalue,asymmetric_leverage_significant,cov_type
+gold,"GJR-GARCH(1,1)",-0.07536,0.0331,-2.2765,0.0228,True,Bollerslev-Wooldridge Robust QMLE
+gold,"EGARCH(1,1)",0.074411,0.021263,3.4995,0.0005,True,Bollerslev-Wooldridge Robust QMLE
+oil,"GJR-GARCH(1,1)",0.55859,0.39002,1.4322,0.1521,False,Bollerslev-Wooldridge Robust QMLE
+oil,"EGARCH(1,1)",-0.191175,0.136162,-1.404,0.1603,False,Bollerslev-Wooldridge Robust QMLE

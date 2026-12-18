@@ -144,8 +144,9 @@ def _stacked_sur_wald_equality(
     hac_lags: int = 3,
 ) -> Dict[str, Any]:
     """
-    Joint stacked regression with period-clustered / HAC covariance to formally test
-    cross-equation coefficient equality H0: beta_1(test_var) == beta_2(test_var).
+    Joint stacked 2-equation SUR system with Bartlett kernel HAC covariance (`maxlags=hac_lags`)
+    across paired cross-equation moment vectors (equivalent to SUR kernel HAC), testing
+    H0: beta_1(test_var) == beta_2(test_var). Also reports month-clustered (lag=0) Wald stats.
     """
     valid_x = [c for c in x_cols if c in df.columns]
     cols = [y1_col, y2_col] + valid_x
@@ -155,36 +156,47 @@ def _stacked_sur_wald_equality(
 
     y1 = sub[y1_col].astype(float)
     y2 = sub[y2_col].astype(float)
+    X_raw = sub[valid_x].astype(float).copy()
     if standardize_y:
         y1 = (y1 - y1.mean()) / max(y1.std(ddof=1), 1e-8)
         y2 = (y2 - y2.mean()) / max(y2.std(ddof=1), 1e-8)
-
-    X = sm.add_constant(sub[valid_x].astype(float), has_constant="add")
-    if standardize_y:
-        # Standardize test_var too for clean unit-free magnitude comparison
-        X_s = sub[valid_x].astype(float).copy()
         for c in valid_x:
-            X_s[c] = (X_s[c] - X_s[c].mean()) / max(X_s[c].std(ddof=1), 1e-8)
-        X = sm.add_constant(X_s, has_constant="add")
+            X_raw[c] = (X_raw[c] - X_raw[c].mean()) / max(X_raw[c].std(ddof=1), 1e-8)
 
-    n = len(sub)
-    p = X.shape[1]
+    X = sm.add_constant(X_raw, has_constant="add")
+    X_mat = X.values
+    n, p = X_mat.shape
     y_stack = np.concatenate([y1.values, y2.values])
-    # Block-diagonal stacked design matrix [ [X, 0], [0, X] ]
-    X_top = np.hstack([X.values, np.zeros_like(X.values)])
-    X_bot = np.hstack([np.zeros_like(X.values), X.values])
-    X_stack = np.vstack([X_top, X_bot])
+    X_stack = np.block([[X_mat, np.zeros_like(X_mat)], [np.zeros_like(X_mat), X_mat]])
     groups = np.concatenate([np.arange(n), np.arange(n)])
 
-    fit_joint = sm.OLS(y_stack, X_stack).fit(cov_type="cluster", cov_kwds={"groups": groups})
+    # Contemporaneous cross-equation cluster (lag=0 SUR)
+    fit_cluster = sm.OLS(y_stack, X_stack).fit(cov_type="cluster", cov_kwds={"groups": groups})
     j_idx = list(X.columns).index(test_var)
     R = np.zeros((1, 2 * p))
     R[0, j_idx] = 1.0
     R[0, p + j_idx] = -1.0
-    wres = fit_joint.wald_test(R, scalar=True)
+    w_cluster = fit_cluster.wald_test(R, scalar=True)
 
-    b1 = float(fit_joint.params[j_idx])
-    b2 = float(fit_joint.params[p + j_idx])
+    # Joint stacked SUR Bartlett kernel HAC across months (lag=hac_lags)
+    beta = fit_cluster.params
+    resid = y_stack - X_stack @ beta
+    e1, e2 = resid[:n], resid[n:]
+    G = np.hstack([X_mat * e1[:, None], X_mat * e2[:, None]])  # [n, 2p]
+    XtX_inv = np.linalg.inv(X_stack.T @ X_stack)
+    Omega = G.T @ G
+    for k in range(1, hac_lags + 1):
+        w = 1.0 - k / (hac_lags + 1.0)
+        Gk = G[k:].T @ G[:-k]
+        Omega += w * (Gk + Gk.T)
+    V_hac = XtX_inv @ Omega @ XtX_inv
+    diff = float((R @ beta)[0])
+    var_diff = max(float((R @ V_hac @ R.T)[0, 0]), 1e-16)
+    chi2_hac = (diff ** 2) / var_diff
+    p_hac = float(stats.chi2.sf(chi2_hac, df=1))
+
+    b1 = float(beta[j_idx])
+    b2 = float(beta[p + j_idx])
     return {
         "y1": y1_col,
         "y2": y2_col,
@@ -193,29 +205,70 @@ def _stacked_sur_wald_equality(
         "n_paired_months": int(n),
         "beta_y1": round(b1, 5),
         "beta_y2": round(b2, 5),
-        "diff_beta1_minus_beta2": round(b1 - b2, 5),
-        "wald_chi2": round(float(wres.statistic), 4),
-        "p_value": round(float(wres.pvalue), 4),
-        "reject_equality_5pct": bool(wres.pvalue < 0.05),
+        "diff_beta1_minus_beta2": round(diff, 5),
+        "wald_chi2": round(chi2_hac, 4),
+        "p_value": round(p_hac, 4),
+        "wald_chi2_cluster_lag0": round(float(w_cluster.statistic), 4),
+        "p_value_cluster_lag0": round(float(w_cluster.pvalue), 4),
+        "cov_type": f"Joint Stacked SUR Bartlett-HAC (maxlags={hac_lags})",
+        "reject_equality_5pct": bool(p_hac < 0.05),
     }
 
 
-def run_h4_h5_coefficient_equality_tests(global_df: pd.DataFrame) -> pd.DataFrame:
+def run_h4_h5_coefficient_equality_tests(global_df: pd.DataFrame, hac_lags: int = 3) -> pd.DataFrame:
     """
-    Formal Hypothesis H4 & H5 Coefficient-Equality Tests:
+    Formal Hypothesis H4 & H5 Coefficient-Equality Tests using Joint Stacked SUR Bartlett-HAC:
       - H4: Standardized GPR effect on Oil Realized Volatility vs Oil Price Level & Oil Returns
       - H5: GPR effect on Gold Returns vs Oil Returns (both raw % points and standardized SD units)
     """
     controls = [c for c in ("gpr_global", "vix", "dxy_ret_pct", "epu_us") if c in global_df.columns]
     tests = [
-        ("H4_OilVol_vs_OilPrice_Std", _stacked_sur_wald_equality(global_df, "oil_rv_monthly", "oil_price", controls, standardize_y=True)),
-        ("H4_OilVol_vs_OilRet_Std", _stacked_sur_wald_equality(global_df, "oil_rv_monthly", "oil_ret_pct", controls, standardize_y=True)),
-        ("H5_GoldRet_vs_OilRet_Raw", _stacked_sur_wald_equality(global_df, "gold_ret_pct", "oil_ret_pct", controls, standardize_y=False)),
-        ("H5_GoldRet_vs_OilRet_Std", _stacked_sur_wald_equality(global_df, "gold_ret_pct", "oil_ret_pct", controls, standardize_y=True)),
+        ("H4_OilVol_vs_OilPrice_Std", _stacked_sur_wald_equality(global_df, "oil_rv_monthly", "oil_price", controls, standardize_y=True, hac_lags=hac_lags)),
+        ("H4_OilVol_vs_OilRet_Std", _stacked_sur_wald_equality(global_df, "oil_rv_monthly", "oil_ret_pct", controls, standardize_y=True, hac_lags=hac_lags)),
+        ("H5_GoldRet_vs_OilRet_Raw", _stacked_sur_wald_equality(global_df, "gold_ret_pct", "oil_ret_pct", controls, standardize_y=False, hac_lags=hac_lags)),
+        ("H5_GoldRet_vs_OilRet_Std", _stacked_sur_wald_equality(global_df, "gold_ret_pct", "oil_ret_pct", controls, standardize_y=True, hac_lags=hac_lags)),
     ]
     rows = []
     for name, res in tests:
         res_copy = dict(res)
         res_copy["hypothesis_test"] = name
         rows.append(res_copy)
+    return pd.DataFrame(rows)
+
+
+def run_hac_lag_sensitivity_checks(
+    global_df: pd.DataFrame,
+    lags_list: tuple = (0, 1, 3, 4, 6),
+) -> pd.DataFrame:
+    """
+    Compare Conventional OLS (lag=0) against Newey-West HAC at lags 1, 3, 4, and 6
+    (with lag=4 matching Newey-West automatic plug-in rule floor(4*(T/100)^(2/9)) for T~200)
+    across contemporaneous Gold/Oil returns and realized volatility models.
+    """
+    x_cols = [c for c in ("gpr_global", "vix", "dxy_ret_pct", "epu_us") if c in global_df.columns]
+    rows = []
+    for y_col in ("gold_ret_pct", "oil_ret_pct", "gold_rv_monthly", "oil_rv_monthly"):
+        if y_col not in global_df.columns or not x_cols:
+            continue
+        sub = global_df[[y_col] + x_cols].replace([np.inf, -np.inf], np.nan).dropna()
+        if len(sub) < 30:
+            continue
+        X = sm.add_constant(sub[x_cols].astype(float), has_constant="add")
+        y = sub[y_col].astype(float)
+        for L in lags_list:
+            fit = sm.OLS(y, X).fit() if L == 0 else sm.OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": int(L)})
+            p_gpr = float(fit.pvalues["gpr_global"])
+            rows.append({
+                "dependent_var": y_col,
+                "n_obs": int(fit.nobs),
+                "cov_spec": "Conventional_OLS" if L == 0 else f"Newey-West_HAC_lag{L}",
+                "hac_lags": int(L),
+                "gpr_coef": round(float(fit.params["gpr_global"]), 6),
+                "gpr_std_err": round(float(fit.bse["gpr_global"]), 6),
+                "gpr_t_stat": round(float(fit.tvalues["gpr_global"]), 4),
+                "gpr_p_value": round(p_gpr, 4),
+                "significant_5pct": bool(p_gpr < 0.05),
+                "r_squared": round(float(fit.rsquared), 4),
+                "adj_r_squared": round(float(fit.rsquared_adj), 4),
+            })
     return pd.DataFrame(rows)
